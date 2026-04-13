@@ -733,6 +733,36 @@ resource "aws_quicksight_analysis" "quicksuite" {
       }
     }
 
+    # Summary: email filter (scoped to all visuals on summary)
+    filter_groups {
+      filter_group_id = "summary-email-filter-group"
+      filters {
+        category_filter {
+          filter_id = "summary-email-filter"
+          column {
+            data_set_identifier = "messages"
+            column_name         = "Email"
+          }
+          configuration {
+            filter_list_configuration {
+              match_operator     = "CONTAINS"
+              select_all_options = "FILTER_ALL_VALUES"
+            }
+          }
+        }
+      }
+      scope_configuration {
+        selected_sheets {
+          sheet_visual_scoping_configurations {
+            scope    = "ALL_VISUALS"
+            sheet_id = "summary"
+          }
+        }
+      }
+      cross_dataset = "ALL_DATASETS"
+      status        = "ENABLED"
+    }
+
     # --- Dive Deep sheet filters ---
 
     # Date filter — user-configurable, scoped to all Dive Deep visuals
@@ -811,6 +841,36 @@ resource "aws_quicksight_analysis" "quicksuite" {
             filter_list_configuration {
               match_operator       = "CONTAINS"
               select_all_options   = "FILTER_ALL_VALUES"
+            }
+          }
+        }
+      }
+      scope_configuration {
+        selected_sheets {
+          sheet_visual_scoping_configurations {
+            scope    = "ALL_VISUALS"
+            sheet_id = "dive-deep"
+          }
+        }
+      }
+      cross_dataset = "ALL_DATASETS"
+      status        = "ENABLED"
+    }
+
+    # Dive Deep: email filter
+    filter_groups {
+      filter_group_id = "dd-email-filter-group"
+      filters {
+        category_filter {
+          filter_id = "dd-email-filter"
+          column {
+            data_set_identifier = "messages"
+            column_name         = "Email"
+          }
+          configuration {
+            filter_list_configuration {
+              match_operator     = "CONTAINS"
+              select_all_options = "FILTER_ALL_VALUES"
             }
           }
         }
@@ -1487,6 +1547,12 @@ resource "aws_quicksight_analysis" "quicksuite" {
               column_span  = 4
               row_span     = 1
             }
+            elements {
+              element_type = "FILTER_CONTROL"
+              element_id   = "summary-email-picker"
+              column_span  = 4
+              row_span     = 1
+            }
           }
         }
       }
@@ -1513,6 +1579,15 @@ resource "aws_quicksight_analysis" "quicksuite" {
           filter_control_id = "queries-date-picker"
           title             = "Queries Date Range"
           source_filter_id  = "queries-date-filter"
+        }
+      }
+
+      filter_controls {
+        dropdown {
+          filter_control_id = "summary-email-picker"
+          title             = "User Email"
+          source_filter_id  = "summary-email-filter"
+          type              = "MULTI_SELECT"
         }
       }
 
@@ -2685,6 +2760,12 @@ resource "aws_quicksight_analysis" "quicksuite" {
               column_span  = 4
               row_span     = 1
             }
+            elements {
+              element_type = "FILTER_CONTROL"
+              element_id   = "dd-email-picker"
+              column_span  = 4
+              row_span     = 1
+            }
           }
         }
       }
@@ -2711,6 +2792,15 @@ resource "aws_quicksight_analysis" "quicksuite" {
           filter_control_id = "dd-country-picker"
           title             = "Country"
           source_filter_id  = "dd-country-filter"
+          type              = "MULTI_SELECT"
+        }
+      }
+
+      filter_controls {
+        dropdown {
+          filter_control_id = "dd-email-picker"
+          title             = "User Email"
+          source_filter_id  = "dd-email-filter"
           type              = "MULTI_SELECT"
         }
       }
@@ -7575,7 +7665,7 @@ resource "aws_quicksight_analysis" "quicksuite" {
 resource "aws_quicksight_template" "quicksuite" {
   template_id         = "quicksuite-analytics"
   name                = "Amazon Quick Suite Adoption Template"
-  version_description = "v12"
+  version_description = "v13"
 
   source_entity {
     source_analysis {
@@ -7634,7 +7724,7 @@ resource "aws_quicksight_template" "quicksuite" {
 resource "aws_quicksight_dashboard" "quicksuite" {
   dashboard_id        = "quicksuite-analytics"
   name                = "Amazon Quick Suite Adoption"
-  version_description = "v12"
+  version_description = "v13"
 
   source_entity {
     source_template {
