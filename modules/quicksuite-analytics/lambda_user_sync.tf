@@ -32,7 +32,7 @@ resource "aws_lambda_function" "user_idc_list" {
   runtime          = "python3.14"
   architectures    = ["arm64"]
   layers           = [local.lambda_layer_arn]
-  timeout          = 60
+  timeout          = 300
   memory_size      = 1024
   source_code_hash = data.archive_file.user_idc_list.output_base64sha256
 
@@ -76,7 +76,7 @@ resource "aws_lambda_function" "user_qs_list" {
   runtime          = "python3.14"
   architectures    = ["arm64"]
   layers           = [local.lambda_layer_arn]
-  timeout          = 60
+  timeout          = 300
   memory_size      = 256
   source_code_hash = data.archive_file.user_qs_list.output_base64sha256
 
