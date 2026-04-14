@@ -39,6 +39,11 @@ locals {
   }
   qs_principal = "arn:aws:quicksight:${data.aws_region.current.id}:${data.aws_caller_identity.current.account_id}:group/${var.quicksight_namespace}/${var.quicksight_admin_group}"
 
+  dashboard_viewer_arns = concat(
+    [for g in var.dashboard_viewers.groups : "arn:aws:quicksight:${data.aws_region.current.id}:${data.aws_caller_identity.current.account_id}:group/${var.quicksight_namespace}/${g}"],
+    [for u in var.dashboard_viewers.users : "arn:aws:quicksight:${data.aws_region.current.id}:${data.aws_caller_identity.current.account_id}:user/${var.quicksight_namespace}/${u}"]
+  )
+
   # Asset Inventory tab titles and subtitles
   asset_kpi_title = {
     spaces    = "<visual-title>\n  <inline font-size=\"20px\">Total Spaces</inline>\n</visual-title>"
@@ -7786,5 +7791,17 @@ resource "aws_quicksight_dashboard" "quicksuite" {
       "quicksight:UpdateDashboardPublishedVersion",
     ]
     principal = local.qs_principal
+  }
+
+  dynamic "permissions" {
+    for_each = local.dashboard_viewer_arns
+    content {
+      actions = [
+        "quicksight:DescribeDashboard",
+        "quicksight:ListDashboardVersions",
+        "quicksight:QueryDashboard",
+      ]
+      principal = permissions.value
+    }
   }
 }

@@ -3,6 +3,18 @@ variable "quicksight_admin_group" {
   type        = string
 }
 
+variable "dashboard_viewers" {
+  description = "Groups and users to grant view-only dashboard access. Use QuickSight group names and usernames (not full ARNs)."
+  type = object({
+    groups = optional(list(string), [])
+    users  = optional(list(string), [])
+  })
+  default = {
+    groups = []
+    users  = []
+  }
+}
+
 variable "quicksight_namespace" {
   description = "QuickSight namespace"
   type        = string

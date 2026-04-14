@@ -95,7 +95,8 @@ To pin to a specific commit (recommended for production):
 
 | Variable | Type | Default | Description |
 |----------|------|---------|-------------|
-| `quicksight_admin_group` | string | *required* | QuickSight group for dashboard permissions |
+| `quicksight_admin_group` | string | *required* | QuickSight group for dashboard permissions (full access) |
+| `dashboard_viewers` | object | `{ groups = [], users = [] }` | Groups and users to grant view-only dashboard access (names only, ARNs constructed automatically) |
 | `identity_store_id` | string | *required* | IAM Identity Center Identity Store ID |
 | `identity_store_role_arn` | string | `null` | IAM role ARN in management account for cross-account Identity Store access (Control Tower setups) |
 | `quicksight_namespace` | string | `"default"` | QuickSight namespace |
@@ -112,6 +113,29 @@ To pin to a specific commit (recommended for production):
 | `user_sync_interval` | string | `"HOURS6"` | User sync frequency: MINUTE15, MINUTE30, HOURLY, HOURS6, DAILY |
 | `qs_metadata_lambda_memory` | number | `256` | Memory (MB) for metadata collectors. Increase for 10K+ datasets |
 | `lambda_layer_arn` | string | `null` | ARN of a pre-built Lambda layer (boto3 + pyarrow). Skips Docker build when provided. Format: `arn:aws:lambda:REGION:ACCOUNT:layer:LAYER_NAME:VERSION` |
+
+### Dashboard sharing
+
+To share the dashboard with additional groups or users (view-only), pass their QuickSight principal ARNs:
+
+```hcl
+dashboard_viewers = {
+  groups = ["managers", "quicksuite_dashboardviewer"]
+  users  = ["john.doe"]
+}
+```
+
+Just pass group names and usernames --- the module constructs the full QuickSight ARNs automatically using your account ID, region, and namespace.
+
+Viewers can see all visuals, interact with filters, and drill down. They cannot edit, delete, or create analyses from the dashboard. Dataset permissions are not required for viewers --- QuickSight executes queries using the dashboard owner's permissions.
+
+**Using IAM Identity Center groups:** If you manage users through IAM Identity Center (SSO), your IDC groups must be synced to QuickSight groups first. Check existing groups in the QuickSight console (**Manage QuickSight → Manage groups**) or via CLI:
+
+```bash
+aws quicksight list-groups --aws-account-id ACCOUNT_ID --namespace default
+```
+
+The QuickSight group ARN format is `arn:aws:quicksight:REGION:ACCOUNT:group/NAMESPACE/GROUP_NAME`. If your IDC group doesn't appear in QuickSight, add it via the QuickSight console or `aws quicksight create-group`.
 
 ### QuickSight service role
 
