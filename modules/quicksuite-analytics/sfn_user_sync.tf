@@ -48,6 +48,13 @@ resource "aws_sfn_state_machine" "user_sync" {
                     }
                   }
                 }
+                ResultWriter = {
+                  Resource = "arn:aws:states:::s3:putObject"
+                  Parameters = {
+                    Bucket = aws_s3_bucket.quicksuite_logs.id
+                    Prefix = "temp/idc_describe_results/"
+                  }
+                }
                 ResultPath = "$.describe_results"
                 End        = true
               }
