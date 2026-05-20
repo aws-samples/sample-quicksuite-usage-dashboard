@@ -1,41 +1,43 @@
 locals {
   kpi_title = {
-    total_messages       = "<visual-title>\n  <inline font-size=\"20px\">Total Messages</inline>\n</visual-title>"
-    mau                  = "<visual-title>\n  <inline font-size=\"20px\">Trending this month</inline>\n</visual-title>"
-    wau                  = "<visual-title>\n  <inline font-size=\"20px\">Trending this week</inline>\n</visual-title>"
-    dau                  = "<visual-title>\n  <inline font-size=\"20px\">Trending today</inline>\n</visual-title>"
-    professional_hours   = "<visual-title>\n  <inline font-size=\"20px\">Professional Hours</inline>\n</visual-title>"
-    enterprise_hours     = "<visual-title>\n  <inline font-size=\"20px\">Enterprise Hours</inline>\n</visual-title>"
-    additional_hours     = "<visual-title>\n  <inline font-size=\"20px\">Additional Hours</inline>\n</visual-title>"
-    hours_distribution   = "<visual-title>\n  <inline font-size=\"20px\">Hours by Subscription Type</inline>\n</visual-title>"
-    additional_hours_trend           = "<visual-title>\n  <inline font-size=\"20px\">Additional Hours by Week</inline>\n</visual-title>"
-    total_conversations              = "<visual-title>\n  <inline font-size=\"20px\">Total Conversations</inline>\n</visual-title>"
-    total_queries                    = "<visual-title>\n  <inline font-size=\"20px\">Total Queries</inline>\n</visual-title>"
-    avg_queries_per_user             = "<visual-title>\n  <inline font-size=\"20px\">Avg Queries per User</inline>\n</visual-title>"
-    avg_queries_per_conversation     = "<visual-title>\n  <inline font-size=\"20px\">Avg Queries per Conversation</inline>\n</visual-title>"
-    conversations_queries_users      = "<visual-title>\n  <inline font-size=\"20px\">Conversations, Queries &amp; Active Users</inline>\n</visual-title>"
-    avg_queries_chart                = "<visual-title>\n  <inline font-size=\"20px\">Avg Queries per Conversation</inline>\n</visual-title>"
-    feedback_trend                   = "<visual-title>\n  <inline font-size=\"20px\">Customer Feedback Trend</inline>\n</visual-title>"
-    query_scope_chart                = "<visual-title>\n  <inline font-size=\"20px\">Query Scope Selection</inline>\n</visual-title>"
+    total_messages               = "<visual-title>\n  <inline font-size=\"20px\">Total Messages</inline>\n</visual-title>"
+    trending_last_month          = "<visual-title>\n  <inline font-size=\"20px\">Trending last month</inline>\n</visual-title>"
+    trending_this_month          = "<visual-title>\n  <inline font-size=\"20px\">Trending this month</inline>\n</visual-title>"
+    trending_this_week           = "<visual-title>\n  <inline font-size=\"20px\">Trending this week</inline>\n</visual-title>"
+    trending_today               = "<visual-title>\n  <inline font-size=\"20px\">Trending today</inline>\n</visual-title>"
+    professional_hours           = "<visual-title>\n  <inline font-size=\"20px\">Professional Hours</inline>\n</visual-title>"
+    enterprise_hours             = "<visual-title>\n  <inline font-size=\"20px\">Enterprise Hours</inline>\n</visual-title>"
+    additional_hours             = "<visual-title>\n  <inline font-size=\"20px\">Additional Hours</inline>\n</visual-title>"
+    hours_distribution           = "<visual-title>\n  <inline font-size=\"20px\">Hours by Subscription Type</inline>\n</visual-title>"
+    additional_hours_trend       = "<visual-title>\n  <inline font-size=\"20px\">Additional Hours by Week</inline>\n</visual-title>"
+    total_conversations          = "<visual-title>\n  <inline font-size=\"20px\">Total Conversations</inline>\n</visual-title>"
+    total_queries                = "<visual-title>\n  <inline font-size=\"20px\">Total Queries</inline>\n</visual-title>"
+    avg_queries_per_user         = "<visual-title>\n  <inline font-size=\"20px\">Avg Queries per User</inline>\n</visual-title>"
+    avg_queries_per_conversation = "<visual-title>\n  <inline font-size=\"20px\">Avg Queries per Conversation</inline>\n</visual-title>"
+    conversations_queries_users  = "<visual-title>\n  <inline font-size=\"20px\">Conversations, Queries &amp; Active Users</inline>\n</visual-title>"
+    avg_queries_chart            = "<visual-title>\n  <inline font-size=\"20px\">Avg Queries per Conversation</inline>\n</visual-title>"
+    feedback_trend               = "<visual-title>\n  <inline font-size=\"20px\">Customer Feedback Trend</inline>\n</visual-title>"
+    query_scope_chart            = "<visual-title>\n  <inline font-size=\"20px\">Query Scope Selection</inline>\n</visual-title>"
   }
   kpi_subtitle = {
-    total_messages       = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Chat messages in selected period</inline>\n</visual-subtitle>"
-    mau                  = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Messages in last 30 days (MAU)</inline>\n</visual-subtitle>"
-    wau                  = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Messages in last 7 days (WAU)</inline>\n</visual-subtitle>"
-    dau                  = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Messages today (DAU)</inline>\n</visual-subtitle>"
-    professional_hours   = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Total Professional license hours this month</inline>\n</visual-subtitle>"
-    enterprise_hours     = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Total Enterprise license hours this month</inline>\n</visual-subtitle>"
-    additional_hours     = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Hours exceeding allotment this month</inline>\n</visual-subtitle>"
-    hours_distribution   = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Users by % of allotment consumed</inline>\n</visual-subtitle>"
-    additional_hours_trend           = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Extra usage hours per week</inline>\n</visual-subtitle>"
-    total_conversations              = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Unique conversations in selected period</inline>\n</visual-subtitle>"
-    total_queries                    = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Total chat queries in selected period</inline>\n</visual-subtitle>"
-    avg_queries_per_user             = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Average queries per active user</inline>\n</visual-subtitle>"
-    avg_queries_per_conversation     = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Average queries per conversation</inline>\n</visual-subtitle>"
-    conversations_queries_users      = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Monthly breakdown of conversations, queries, and active users</inline>\n</visual-subtitle>"
-    avg_queries_chart                = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Total queries per month (per-conversation avg configurable in console)</inline>\n</visual-subtitle>"
-    feedback_trend                   = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Feedback responses by type per month</inline>\n</visual-subtitle>"
-    query_scope_chart                = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Queries by resource scope selection per month</inline>\n</visual-subtitle>"
+    total_messages               = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Chat messages in selected period</inline>\n</visual-subtitle>"
+    trending_last_month          = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Total chat messages in the previous calendar month</inline>\n</visual-subtitle>"
+    trending_this_month          = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Total chat messages this calendar month to date</inline>\n</visual-subtitle>"
+    trending_this_week           = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Total chat messages this calendar week to date</inline>\n</visual-subtitle>"
+    trending_today               = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Total chat messages so far today</inline>\n</visual-subtitle>"
+    professional_hours           = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Total Professional license hours this month</inline>\n</visual-subtitle>"
+    enterprise_hours             = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Total Enterprise license hours this month</inline>\n</visual-subtitle>"
+    additional_hours             = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Hours exceeding allotment this month</inline>\n</visual-subtitle>"
+    hours_distribution           = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Users by % of allotment consumed</inline>\n</visual-subtitle>"
+    additional_hours_trend       = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Extra usage hours per week</inline>\n</visual-subtitle>"
+    total_conversations          = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Unique conversations in selected period</inline>\n</visual-subtitle>"
+    total_queries                = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Total chat queries in selected period</inline>\n</visual-subtitle>"
+    avg_queries_per_user         = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Average queries per active user</inline>\n</visual-subtitle>"
+    avg_queries_per_conversation = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Average queries per conversation</inline>\n</visual-subtitle>"
+    conversations_queries_users  = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Monthly breakdown of conversations, queries, and active users</inline>\n</visual-subtitle>"
+    avg_queries_chart            = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Total queries per month (per-conversation avg configurable in console)</inline>\n</visual-subtitle>"
+    feedback_trend               = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Feedback responses by type per month</inline>\n</visual-subtitle>"
+    query_scope_chart            = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Queries by resource scope selection per month</inline>\n</visual-subtitle>"
   }
   qs_principal = "arn:aws:quicksight:${data.aws_region.current.id}:${data.aws_caller_identity.current.account_id}:group/${var.quicksight_namespace}/${var.quicksight_admin_group}"
 
@@ -60,28 +62,28 @@ locals {
     documents = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Documents created in selected period</inline>\n</visual-subtitle>"
   }
   asset_chart_title = {
-    creation_trend     = "<visual-title>\n  <inline font-size=\"20px\">Asset Creation Trend</inline>\n</visual-title>"
-    type_breakdown     = "<visual-title>\n  <inline font-size=\"20px\">Asset Type Breakdown</inline>\n</visual-title>"
-    top_creators       = "<visual-title>\n  <inline font-size=\"20px\">Top Asset Creators</inline>\n</visual-title>"
-    kb_by_type         = "<visual-title>\n  <inline font-size=\"20px\">KB by Type</inline>\n</visual-title>"
-    top_uploaders      = "<visual-title>\n  <inline font-size=\"20px\">Top Uploaders by Size</inline>\n</visual-title>"
-    upload_trend       = "<visual-title>\n  <inline font-size=\"20px\">Upload Trend</inline>\n</visual-title>"
-    largest_uploads    = "<visual-title>\n  <inline font-size=\"20px\">Largest Uploads</inline>\n</visual-title>"
-    uploads_by_type    = "<visual-title>\n  <inline font-size=\"20px\">Uploads by Content Type</inline>\n</visual-title>"
-    spaces_over_time   = "<visual-title>\n  <inline font-size=\"20px\">Spaces Created Over Time</inline>\n</visual-title>"
-    mods_vs_creates    = "<visual-title>\n  <inline font-size=\"20px\">Asset Modifications vs Creations</inline>\n</visual-title>"
+    creation_trend   = "<visual-title>\n  <inline font-size=\"20px\">Asset Creation Trend</inline>\n</visual-title>"
+    type_breakdown   = "<visual-title>\n  <inline font-size=\"20px\">Asset Type Breakdown</inline>\n</visual-title>"
+    top_creators     = "<visual-title>\n  <inline font-size=\"20px\">Top Asset Creators</inline>\n</visual-title>"
+    kb_by_type       = "<visual-title>\n  <inline font-size=\"20px\">KB by Type</inline>\n</visual-title>"
+    top_uploaders    = "<visual-title>\n  <inline font-size=\"20px\">Top Uploaders by Size</inline>\n</visual-title>"
+    upload_trend     = "<visual-title>\n  <inline font-size=\"20px\">Upload Trend</inline>\n</visual-title>"
+    largest_uploads  = "<visual-title>\n  <inline font-size=\"20px\">Largest Uploads</inline>\n</visual-title>"
+    uploads_by_type  = "<visual-title>\n  <inline font-size=\"20px\">Uploads by Content Type</inline>\n</visual-title>"
+    spaces_over_time = "<visual-title>\n  <inline font-size=\"20px\">Spaces Created Over Time</inline>\n</visual-title>"
+    mods_vs_creates  = "<visual-title>\n  <inline font-size=\"20px\">Asset Modifications vs Creations</inline>\n</visual-title>"
   }
   asset_chart_subtitle = {
-    creation_trend     = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Monthly asset creation by type</inline>\n</visual-subtitle>"
-    type_breakdown     = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Distribution of created assets by type</inline>\n</visual-subtitle>"
-    top_creators       = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Users with most asset creations</inline>\n</visual-subtitle>"
-    kb_by_type         = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Knowledge Bases by type</inline>\n</visual-subtitle>"
-    top_uploaders      = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Users ranked by total upload size (MB)</inline>\n</visual-subtitle>"
-    upload_trend       = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Monthly upload volume in MB</inline>\n</visual-subtitle>"
-    largest_uploads    = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Largest individual file uploads</inline>\n</visual-subtitle>"
-    uploads_by_type    = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Upload volume by content type</inline>\n</visual-subtitle>"
-    spaces_over_time   = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Monthly space creation over time</inline>\n</visual-subtitle>"
-    mods_vs_creates    = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Create vs Update operations per month</inline>\n</visual-subtitle>"
+    creation_trend   = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Monthly asset creation by type</inline>\n</visual-subtitle>"
+    type_breakdown   = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Distribution of created assets by type</inline>\n</visual-subtitle>"
+    top_creators     = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Users with most asset creations</inline>\n</visual-subtitle>"
+    kb_by_type       = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Knowledge Bases by type</inline>\n</visual-subtitle>"
+    top_uploaders    = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Users ranked by total upload size (MB)</inline>\n</visual-subtitle>"
+    upload_trend     = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Monthly upload volume in MB</inline>\n</visual-subtitle>"
+    largest_uploads  = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Largest individual file uploads</inline>\n</visual-subtitle>"
+    uploads_by_type  = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Upload volume by content type</inline>\n</visual-subtitle>"
+    spaces_over_time = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Monthly space creation over time</inline>\n</visual-subtitle>"
+    mods_vs_creates  = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Create vs Update operations per month</inline>\n</visual-subtitle>"
   }
 
   # Categorization tab titles and subtitles
@@ -172,22 +174,22 @@ locals {
 
   # Dive Deep tab titles
   dd_kpi_title = {
-    active_users        = "<visual-title>\n  <inline font-size=\"20px\">Active Users</inline>\n</visual-title>"
-    stickiness          = "<visual-title>\n  <inline font-size=\"20px\">Stickiness Ratio</inline>\n</visual-title>"
-    active_pct          = "<visual-title>\n  <inline font-size=\"20px\">Active AI Users</inline>\n</visual-title>"
-    feedback_rate       = "<visual-title>\n  <inline font-size=\"20px\">Feedback Count</inline>\n</visual-title>"
-    unused_total        = "<visual-title>\n  <inline font-size=\"20px\">Unused Licenses (Total)</inline>\n</visual-title>"
-    unused_pro          = "<visual-title>\n  <inline font-size=\"20px\">Unused Licenses (Pro)</inline>\n</visual-title>"
-    unused_enterprise   = "<visual-title>\n  <inline font-size=\"20px\">Unused Licenses (Enterprise)</inline>\n</visual-title>"
+    active_users      = "<visual-title>\n  <inline font-size=\"20px\">Active Users</inline>\n</visual-title>"
+    stickiness        = "<visual-title>\n  <inline font-size=\"20px\">Stickiness Ratio</inline>\n</visual-title>"
+    active_pct        = "<visual-title>\n  <inline font-size=\"20px\">Active AI Users</inline>\n</visual-title>"
+    feedback_rate     = "<visual-title>\n  <inline font-size=\"20px\">Feedback Count</inline>\n</visual-title>"
+    unused_total      = "<visual-title>\n  <inline font-size=\"20px\">Unused Licenses (Total)</inline>\n</visual-title>"
+    unused_pro        = "<visual-title>\n  <inline font-size=\"20px\">Unused Licenses (Pro)</inline>\n</visual-title>"
+    unused_enterprise = "<visual-title>\n  <inline font-size=\"20px\">Unused Licenses (Enterprise)</inline>\n</visual-title>"
   }
   dd_kpi_subtitle = {
-    active_users        = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Distinct users with chat messages in period</inline>\n</visual-subtitle>"
-    stickiness          = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Daily active / monthly active ratio</inline>\n</visual-subtitle>"
-    active_pct          = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Users who sent at least one AI message</inline>\n</visual-subtitle>"
-    feedback_rate       = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Total feedback submissions in period</inline>\n</visual-subtitle>"
-    unused_total        = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Licensed users with Dormant/Churned/Never Active tier</inline>\n</visual-subtitle>"
-    unused_pro          = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Professional users not active in period</inline>\n</visual-subtitle>"
-    unused_enterprise   = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Enterprise users not active in period</inline>\n</visual-subtitle>"
+    active_users      = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Distinct users with chat messages in period</inline>\n</visual-subtitle>"
+    stickiness        = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Daily active / monthly active ratio</inline>\n</visual-subtitle>"
+    active_pct        = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Users who sent at least one AI message</inline>\n</visual-subtitle>"
+    feedback_rate     = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Total feedback submissions in period</inline>\n</visual-subtitle>"
+    unused_total      = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Licensed users with Dormant/Churned/Never Active tier</inline>\n</visual-subtitle>"
+    unused_pro        = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Professional users not active in period</inline>\n</visual-subtitle>"
+    unused_enterprise = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Enterprise users not active in period</inline>\n</visual-subtitle>"
   }
   dd_chart_title = {
     top_users           = "<visual-title>\n  <inline font-size=\"20px\">Top 20 Users by Messages</inline>\n</visual-title>"
@@ -285,23 +287,34 @@ resource "aws_quicksight_analysis" "quicksuite" {
 
     # --- Summary sheet filters (fixed, no user control) ---
 
+    # Calendar-period filters use time_range_filter with rolling_date expressions because
+    # the QuickSight API rejects relative_dates_filter for THIS/PREVIOUS types when the
+    # Terraform AWS provider sends the implicit relative_date_value = 0.
     filter_groups {
-      filter_group_id = "mau-filter-group"
+      filter_group_id = "trending-last-month-filter-group"
       filters {
-        relative_dates_filter {
-          filter_id = "mau-filter"
+        time_range_filter {
+          filter_id = "trending-last-month-filter"
           column {
             data_set_identifier = "messages"
             column_name         = "Timestamp"
           }
-          null_option = "NON_NULLS_ONLY"
-          anchor_date_configuration {
-            anchor_option = "NOW"
+          null_option      = "NON_NULLS_ONLY"
+          include_minimum  = true
+          include_maximum  = false
+          time_granularity = "DAY"
+          range_minimum_value {
+            rolling_date {
+              data_set_identifier = "messages"
+              expression          = "addDateTime(-1, \"MM\", truncDate(\"MM\", now()))"
+            }
           }
-          time_granularity    = "DAY"
-          relative_date_type  = "LAST"
-          relative_date_value = 30
-          minimum_granularity = "DAY"
+          range_maximum_value {
+            rolling_date {
+              data_set_identifier = "messages"
+              expression          = "truncDate(\"MM\", now())"
+            }
+          }
         }
       }
       scope_configuration {
@@ -309,7 +322,7 @@ resource "aws_quicksight_analysis" "quicksuite" {
           sheet_visual_scoping_configurations {
             scope      = "SELECTED_VISUALS"
             sheet_id   = "summary"
-            visual_ids = ["kpi-mau"]
+            visual_ids = ["kpi-trending-last-month"]
           }
         }
       }
@@ -318,22 +331,30 @@ resource "aws_quicksight_analysis" "quicksuite" {
     }
 
     filter_groups {
-      filter_group_id = "wau-filter-group"
+      filter_group_id = "trending-this-month-filter-group"
       filters {
-        relative_dates_filter {
-          filter_id = "wau-filter"
+        time_range_filter {
+          filter_id = "trending-this-month-filter"
           column {
             data_set_identifier = "messages"
             column_name         = "Timestamp"
           }
-          null_option = "NON_NULLS_ONLY"
-          anchor_date_configuration {
-            anchor_option = "NOW"
+          null_option      = "NON_NULLS_ONLY"
+          include_minimum  = true
+          include_maximum  = true
+          time_granularity = "DAY"
+          range_minimum_value {
+            rolling_date {
+              data_set_identifier = "messages"
+              expression          = "truncDate(\"MM\", now())"
+            }
           }
-          time_granularity    = "DAY"
-          relative_date_type  = "LAST"
-          relative_date_value = 7
-          minimum_granularity = "DAY"
+          range_maximum_value {
+            rolling_date {
+              data_set_identifier = "messages"
+              expression          = "now()"
+            }
+          }
         }
       }
       scope_configuration {
@@ -341,7 +362,7 @@ resource "aws_quicksight_analysis" "quicksuite" {
           sheet_visual_scoping_configurations {
             scope      = "SELECTED_VISUALS"
             sheet_id   = "summary"
-            visual_ids = ["kpi-wau"]
+            visual_ids = ["kpi-trending-this-month"]
           }
         }
       }
@@ -350,22 +371,30 @@ resource "aws_quicksight_analysis" "quicksuite" {
     }
 
     filter_groups {
-      filter_group_id = "dau-filter-group"
+      filter_group_id = "trending-this-week-filter-group"
       filters {
-        relative_dates_filter {
-          filter_id = "dau-filter"
+        time_range_filter {
+          filter_id = "trending-this-week-filter"
           column {
             data_set_identifier = "messages"
             column_name         = "Timestamp"
           }
-          null_option = "NON_NULLS_ONLY"
-          anchor_date_configuration {
-            anchor_option = "NOW"
+          null_option      = "NON_NULLS_ONLY"
+          include_minimum  = true
+          include_maximum  = true
+          time_granularity = "DAY"
+          range_minimum_value {
+            rolling_date {
+              data_set_identifier = "messages"
+              expression          = "truncDate(\"WK\", now())"
+            }
           }
-          time_granularity    = "DAY"
-          relative_date_type  = "LAST"
-          relative_date_value = 1
-          minimum_granularity = "DAY"
+          range_maximum_value {
+            rolling_date {
+              data_set_identifier = "messages"
+              expression          = "now()"
+            }
+          }
         }
       }
       scope_configuration {
@@ -373,7 +402,7 @@ resource "aws_quicksight_analysis" "quicksuite" {
           sheet_visual_scoping_configurations {
             scope      = "SELECTED_VISUALS"
             sheet_id   = "summary"
-            visual_ids = ["kpi-dau"]
+            visual_ids = ["kpi-trending-this-week"]
           }
         }
       }
@@ -381,7 +410,47 @@ resource "aws_quicksight_analysis" "quicksuite" {
       status        = "ENABLED"
     }
 
-    # CHAT_LOGS filter for MAU/WAU/DAU (these should only count chat messages)
+    filter_groups {
+      filter_group_id = "trending-today-filter-group"
+      filters {
+        time_range_filter {
+          filter_id = "trending-today-filter"
+          column {
+            data_set_identifier = "messages"
+            column_name         = "Timestamp"
+          }
+          null_option      = "NON_NULLS_ONLY"
+          include_minimum  = true
+          include_maximum  = true
+          time_granularity = "DAY"
+          range_minimum_value {
+            rolling_date {
+              data_set_identifier = "messages"
+              expression          = "truncDate(\"DD\", now())"
+            }
+          }
+          range_maximum_value {
+            rolling_date {
+              data_set_identifier = "messages"
+              expression          = "now()"
+            }
+          }
+        }
+      }
+      scope_configuration {
+        selected_sheets {
+          sheet_visual_scoping_configurations {
+            scope      = "SELECTED_VISUALS"
+            sheet_id   = "summary"
+            visual_ids = ["kpi-trending-today"]
+          }
+        }
+      }
+      cross_dataset = "ALL_DATASETS"
+      status        = "ENABLED"
+    }
+
+    # CHAT_LOGS filter for the 4 Trending KPIs (these should only count chat messages)
     filter_groups {
       filter_group_id = "summary-chat-logtype-filter-group"
       filters {
@@ -404,7 +473,7 @@ resource "aws_quicksight_analysis" "quicksuite" {
           sheet_visual_scoping_configurations {
             scope      = "SELECTED_VISUALS"
             sheet_id   = "summary"
-            visual_ids = ["kpi-mau", "kpi-wau", "kpi-dau"]
+            visual_ids = ["kpi-trending-last-month", "kpi-trending-this-month", "kpi-trending-this-week", "kpi-trending-today"]
           }
         }
       }
@@ -413,38 +482,6 @@ resource "aws_quicksight_analysis" "quicksuite" {
     }
 
     # --- Agent hours filters (scoped to agent hours visuals on Summary sheet) ---
-
-    filter_groups {
-      filter_group_id = "agent-hours-month-filter-group"
-      filters {
-        relative_dates_filter {
-          filter_id = "agent-hours-month-filter"
-          column {
-            data_set_identifier = "messages"
-            column_name         = "Timestamp"
-          }
-          null_option = "NON_NULLS_ONLY"
-          anchor_date_configuration {
-            anchor_option = "NOW"
-          }
-          time_granularity    = "DAY"
-          relative_date_type  = "LAST"
-          relative_date_value = 30
-          minimum_granularity = "DAY"
-        }
-      }
-      scope_configuration {
-        selected_sheets {
-          sheet_visual_scoping_configurations {
-            scope      = "SELECTED_VISUALS"
-            sheet_id   = "summary"
-            visual_ids = ["kpi-professional-hours", "kpi-enterprise-hours", "kpi-additional-hours", "bar-hours-distribution", "line-additional-hours-trend"]
-          }
-        }
-      }
-      cross_dataset = "ALL_DATASETS"
-      status        = "ENABLED"
-    }
 
     filter_groups {
       filter_group_id = "agent-hours-service-filter-group"
@@ -457,8 +494,8 @@ resource "aws_quicksight_analysis" "quicksuite" {
           }
           configuration {
             filter_list_configuration {
-              match_operator     = "CONTAINS"
-              category_values    = ["RESEARCH", "FLOW", "AUTOMATIONS"]
+              match_operator  = "CONTAINS"
+              category_values = ["RESEARCH", "FLOW", "AUTOMATIONS"]
             }
           }
         }
@@ -506,13 +543,13 @@ resource "aws_quicksight_analysis" "quicksuite" {
       status        = "ENABLED"
     }
 
-    # --- Queries & Conversations filters ---
+    # --- Summary date filter (queries + agent hours) ---
 
     filter_groups {
-      filter_group_id = "queries-date-filter-group"
+      filter_group_id = "summary-date-filter-group"
       filters {
         relative_dates_filter {
-          filter_id = "queries-date-filter"
+          filter_id = "summary-date-filter"
           column {
             data_set_identifier = "messages"
             column_name         = "Timestamp"
@@ -530,9 +567,23 @@ resource "aws_quicksight_analysis" "quicksuite" {
       scope_configuration {
         selected_sheets {
           sheet_visual_scoping_configurations {
-            scope      = "SELECTED_VISUALS"
-            sheet_id   = "summary"
-            visual_ids = ["kpi-total-conversations", "kpi-total-queries", "kpi-avg-queries-per-user", "kpi-avg-queries-per-conversation", "combo-conversations-queries-users", "bar-avg-queries-per-conversation", "bar-feedback-trend", "line-query-scope"]
+            scope    = "SELECTED_VISUALS"
+            sheet_id = "summary"
+            visual_ids = [
+              "kpi-total-conversations",
+              "kpi-total-queries",
+              "kpi-avg-queries-per-user",
+              "kpi-avg-queries-per-conversation",
+              "combo-conversations-queries-users",
+              "bar-avg-queries-per-conversation",
+              "bar-feedback-trend",
+              "line-query-scope",
+              "kpi-professional-hours",
+              "kpi-enterprise-hours",
+              "kpi-additional-hours",
+              "bar-hours-distribution",
+              "line-additional-hours-trend",
+            ]
           }
         }
       }
@@ -814,8 +865,8 @@ resource "aws_quicksight_analysis" "quicksuite" {
           }
           configuration {
             filter_list_configuration {
-              match_operator       = "CONTAINS"
-              select_all_options   = "FILTER_ALL_VALUES"
+              match_operator     = "CONTAINS"
+              select_all_options = "FILTER_ALL_VALUES"
             }
           }
         }
@@ -844,8 +895,8 @@ resource "aws_quicksight_analysis" "quicksuite" {
           }
           configuration {
             filter_list_configuration {
-              match_operator       = "CONTAINS"
-              select_all_options   = "FILTER_ALL_VALUES"
+              match_operator     = "CONTAINS"
+              select_all_options = "FILTER_ALL_VALUES"
             }
           }
         }
@@ -1623,19 +1674,13 @@ resource "aws_quicksight_analysis" "quicksuite" {
           grid_layout {
             elements {
               element_type = "FILTER_CONTROL"
-              element_id   = "agent-hours-month-picker"
-              column_span  = 4
-              row_span     = 1
-            }
-            elements {
-              element_type = "FILTER_CONTROL"
               element_id   = "agent-hours-service-picker"
               column_span  = 4
               row_span     = 1
             }
             elements {
               element_type = "FILTER_CONTROL"
-              element_id   = "queries-date-picker"
+              element_id   = "summary-date-picker"
               column_span  = 4
               row_span     = 1
             }
@@ -1650,14 +1695,6 @@ resource "aws_quicksight_analysis" "quicksuite" {
       }
 
       filter_controls {
-        relative_date_time {
-          filter_control_id = "agent-hours-month-picker"
-          title             = "Month"
-          source_filter_id  = "agent-hours-month-filter"
-        }
-      }
-
-      filter_controls {
         dropdown {
           filter_control_id = "agent-hours-service-picker"
           title             = "Reporting Service"
@@ -1668,9 +1705,9 @@ resource "aws_quicksight_analysis" "quicksuite" {
 
       filter_controls {
         relative_date_time {
-          filter_control_id = "queries-date-picker"
-          title             = "Queries Date Range"
-          source_filter_id  = "queries-date-filter"
+          filter_control_id = "summary-date-picker"
+          title             = "Date Range"
+          source_filter_id  = "summary-date-filter"
         }
       }
 
@@ -1688,26 +1725,34 @@ resource "aws_quicksight_analysis" "quicksuite" {
           grid_layout {
             elements {
               element_type = "VISUAL"
-              element_id   = "kpi-mau"
+              element_id   = "kpi-trending-last-month"
               column_index = 0
               row_index    = 0
-              column_span  = 12
+              column_span  = 9
               row_span     = 8
             }
             elements {
               element_type = "VISUAL"
-              element_id   = "kpi-wau"
-              column_index = 12
+              element_id   = "kpi-trending-this-month"
+              column_index = 9
               row_index    = 0
-              column_span  = 12
+              column_span  = 9
               row_span     = 8
             }
             elements {
               element_type = "VISUAL"
-              element_id   = "kpi-dau"
-              column_index = 24
+              element_id   = "kpi-trending-this-week"
+              column_index = 18
               row_index    = 0
-              column_span  = 12
+              column_span  = 9
+              row_span     = 8
+            }
+            elements {
+              element_type = "VISUAL"
+              element_id   = "kpi-trending-today"
+              column_index = 27
+              row_index    = 0
+              column_span  = 9
               row_span     = 8
             }
             # Row 9-15: Queries KPIs
@@ -1821,33 +1866,32 @@ resource "aws_quicksight_analysis" "quicksuite" {
             }
             canvas_size_options {
               screen_canvas_size_options {
-                resize_option             = "FIXED"
-                optimized_view_port_width = "1600px"
+                resize_option = "RESPONSIVE"
               }
             }
           }
         }
       }
 
-      # KPI: Trending this month (MAU)
+      # KPI: Trending last month
       visuals {
         kpi_visual {
-          visual_id = "kpi-mau"
+          visual_id = "kpi-trending-last-month"
           title {
             format_text {
-              rich_text = local.kpi_title.mau
+              rich_text = local.kpi_title.trending_last_month
             }
           }
           subtitle {
             format_text {
-              rich_text = local.kpi_subtitle.mau
+              rich_text = local.kpi_subtitle.trending_last_month
             }
           }
           chart_configuration {
             field_wells {
               values {
                 numerical_measure_field {
-                  field_id = "mau-messages"
+                  field_id = "trending-last-month-messages"
                   column {
                     data_set_identifier = "messages"
                     column_name         = "Message Count"
@@ -1862,25 +1906,25 @@ resource "aws_quicksight_analysis" "quicksuite" {
         }
       }
 
-      # KPI: Trending this week (WAU)
+      # KPI: Trending this month
       visuals {
         kpi_visual {
-          visual_id = "kpi-wau"
+          visual_id = "kpi-trending-this-month"
           title {
             format_text {
-              rich_text = local.kpi_title.wau
+              rich_text = local.kpi_title.trending_this_month
             }
           }
           subtitle {
             format_text {
-              rich_text = local.kpi_subtitle.wau
+              rich_text = local.kpi_subtitle.trending_this_month
             }
           }
           chart_configuration {
             field_wells {
               values {
                 numerical_measure_field {
-                  field_id = "wau-messages"
+                  field_id = "trending-this-month-messages"
                   column {
                     data_set_identifier = "messages"
                     column_name         = "Message Count"
@@ -1895,25 +1939,58 @@ resource "aws_quicksight_analysis" "quicksuite" {
         }
       }
 
-      # KPI: Trending today (DAU)
+      # KPI: Trending this week
       visuals {
         kpi_visual {
-          visual_id = "kpi-dau"
+          visual_id = "kpi-trending-this-week"
           title {
             format_text {
-              rich_text = local.kpi_title.dau
+              rich_text = local.kpi_title.trending_this_week
             }
           }
           subtitle {
             format_text {
-              rich_text = local.kpi_subtitle.dau
+              rich_text = local.kpi_subtitle.trending_this_week
             }
           }
           chart_configuration {
             field_wells {
               values {
                 numerical_measure_field {
-                  field_id = "dau-messages"
+                  field_id = "trending-this-week-messages"
+                  column {
+                    data_set_identifier = "messages"
+                    column_name         = "Message Count"
+                  }
+                  aggregation_function {
+                    simple_numerical_aggregation = "SUM"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      # KPI: Trending today
+      visuals {
+        kpi_visual {
+          visual_id = "kpi-trending-today"
+          title {
+            format_text {
+              rich_text = local.kpi_title.trending_today
+            }
+          }
+          subtitle {
+            format_text {
+              rich_text = local.kpi_subtitle.trending_today
+            }
+          }
+          chart_configuration {
+            field_wells {
+              values {
+                numerical_measure_field {
+                  field_id = "trending-today-messages"
                   column {
                     data_set_identifier = "messages"
                     column_name         = "Message Count"
@@ -2464,7 +2541,7 @@ resource "aws_quicksight_analysis" "quicksuite" {
                 }
               }
             }
-            orientation  = "VERTICAL"
+            orientation      = "VERTICAL"
             bars_arrangement = "STACKED"
           }
         }
@@ -2812,8 +2889,7 @@ resource "aws_quicksight_analysis" "quicksuite" {
             }
             canvas_size_options {
               screen_canvas_size_options {
-                resize_option             = "FIXED"
-                optimized_view_port_width = "1600px"
+                resize_option = "RESPONSIVE"
               }
             }
           }
@@ -4271,8 +4347,7 @@ resource "aws_quicksight_analysis" "quicksuite" {
               }
               canvas_size_options {
                 screen_canvas_size_options {
-                  resize_option             = "FIXED"
-                  optimized_view_port_width = "1600px"
+                  resize_option = "RESPONSIVE"
                 }
               }
             }
@@ -5032,7 +5107,7 @@ resource "aws_quicksight_analysis" "quicksuite" {
                   }
                 }
               }
-              orientation    = "VERTICAL"
+              orientation      = "VERTICAL"
               bars_arrangement = "STACKED"
             }
           }
@@ -6609,8 +6684,7 @@ resource "aws_quicksight_analysis" "quicksuite" {
               }
               canvas_size_options {
                 screen_canvas_size_options {
-                  resize_option             = "FIXED"
-                  optimized_view_port_width = "1600px"
+                  resize_option = "RESPONSIVE"
                 }
               }
             }
@@ -7124,7 +7198,7 @@ resource "aws_quicksight_analysis" "quicksuite" {
                   other_categories = "INCLUDE"
                 }
               }
-              orientation    = "HORIZONTAL"
+              orientation      = "HORIZONTAL"
               bars_arrangement = "STACKED"
             }
           }
@@ -7197,7 +7271,7 @@ resource "aws_quicksight_analysis" "quicksuite" {
 resource "aws_quicksight_template" "quicksuite" {
   template_id         = "quicksuite-analytics"
   name                = "Amazon Quick Suite Adoption Template"
-  version_description = "v15"
+  version_description = "v17"
 
   source_entity {
     source_analysis {
@@ -7256,7 +7330,7 @@ resource "aws_quicksight_template" "quicksuite" {
 resource "aws_quicksight_dashboard" "quicksuite" {
   dashboard_id        = "quicksuite-analytics"
   name                = "Amazon Quick Suite Adoption"
-  version_description = "v15"
+  version_description = "v17"
 
   source_entity {
     source_template {
