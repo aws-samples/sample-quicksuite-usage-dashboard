@@ -1167,6 +1167,93 @@ resource "aws_quicksight_analysis" "quicksuite" {
       status        = "ENABLED"
     }
 
+    # Days Since Last Chat numeric filter
+    filter_groups {
+      filter_group_id = "users-days-chat-filter-group"
+      filters {
+        numeric_range_filter {
+          filter_id = "users-days-chat-filter"
+          column {
+            data_set_identifier = "users"
+            column_name         = "Days Since Last Chat"
+          }
+          null_option     = "ALL_VALUES"
+          include_minimum = true
+          range_minimum {
+            static_value = 0
+          }
+        }
+      }
+      scope_configuration {
+        selected_sheets {
+          sheet_visual_scoping_configurations {
+            scope    = "ALL_VISUALS"
+            sheet_id = "users"
+          }
+        }
+      }
+      cross_dataset = "ALL_DATASETS"
+      status        = "ENABLED"
+    }
+
+    # Days Since Last Agent Use numeric filter
+    filter_groups {
+      filter_group_id = "users-days-agent-filter-group"
+      filters {
+        numeric_range_filter {
+          filter_id = "users-days-agent-filter"
+          column {
+            data_set_identifier = "users"
+            column_name         = "Days Since Last Agent Use"
+          }
+          null_option     = "ALL_VALUES"
+          include_minimum = true
+          range_minimum {
+            static_value = 0
+          }
+        }
+      }
+      scope_configuration {
+        selected_sheets {
+          sheet_visual_scoping_configurations {
+            scope    = "ALL_VISUALS"
+            sheet_id = "users"
+          }
+        }
+      }
+      cross_dataset = "ALL_DATASETS"
+      status        = "ENABLED"
+    }
+
+    # Days Since Last Use (overall) numeric filter
+    filter_groups {
+      filter_group_id = "users-days-overall-filter-group"
+      filters {
+        numeric_range_filter {
+          filter_id = "users-days-overall-filter"
+          column {
+            data_set_identifier = "users"
+            column_name         = "Days Since Last Use"
+          }
+          null_option     = "ALL_VALUES"
+          include_minimum = true
+          range_minimum {
+            static_value = 0
+          }
+        }
+      }
+      scope_configuration {
+        selected_sheets {
+          sheet_visual_scoping_configurations {
+            scope    = "ALL_VISUALS"
+            sheet_id = "users"
+          }
+        }
+      }
+      cross_dataset = "ALL_DATASETS"
+      status        = "ENABLED"
+    }
+
     # Professional KPI filter
     filter_groups {
       filter_group_id = "users-pro-filter-group"
@@ -1770,35 +1857,6 @@ resource "aws_quicksight_analysis" "quicksuite" {
                   }
                 }
               }
-              trend_groups {
-                date_dimension_field {
-                  field_id = "mau-trend"
-                  column {
-                    data_set_identifier = "messages"
-                    column_name         = "Timestamp"
-                  }
-                  date_granularity = "DAY"
-                }
-              }
-            }
-            sort_configuration {
-              trend_group_sort {
-                field_sort {
-                  field_id  = "mau-trend"
-                  direction = "ASC"
-                }
-              }
-            }
-            kpi_options {
-              trend_arrows {
-                visibility = "VISIBLE"
-              }
-              sparkline {
-                visibility         = "VISIBLE"
-                type               = "LINE"
-                tooltip_visibility = "VISIBLE"
-              }
-              primary_value_display_type = "ACTUAL"
             }
           }
         }
@@ -1832,35 +1890,6 @@ resource "aws_quicksight_analysis" "quicksuite" {
                   }
                 }
               }
-              trend_groups {
-                date_dimension_field {
-                  field_id = "wau-trend"
-                  column {
-                    data_set_identifier = "messages"
-                    column_name         = "Timestamp"
-                  }
-                  date_granularity = "DAY"
-                }
-              }
-            }
-            sort_configuration {
-              trend_group_sort {
-                field_sort {
-                  field_id  = "wau-trend"
-                  direction = "ASC"
-                }
-              }
-            }
-            kpi_options {
-              trend_arrows {
-                visibility = "VISIBLE"
-              }
-              sparkline {
-                visibility         = "VISIBLE"
-                type               = "LINE"
-                tooltip_visibility = "VISIBLE"
-              }
-              primary_value_display_type = "ACTUAL"
             }
           }
         }
@@ -1894,35 +1923,6 @@ resource "aws_quicksight_analysis" "quicksuite" {
                   }
                 }
               }
-              trend_groups {
-                date_dimension_field {
-                  field_id = "dau-trend"
-                  column {
-                    data_set_identifier = "messages"
-                    column_name         = "Timestamp"
-                  }
-                  date_granularity = "HOUR"
-                }
-              }
-            }
-            sort_configuration {
-              trend_group_sort {
-                field_sort {
-                  field_id  = "dau-trend"
-                  direction = "ASC"
-                }
-              }
-            }
-            kpi_options {
-              trend_arrows {
-                visibility = "VISIBLE"
-              }
-              sparkline {
-                visibility         = "VISIBLE"
-                type               = "LINE"
-                tooltip_visibility = "VISIBLE"
-              }
-              primary_value_display_type = "ACTUAL"
             }
           }
         }
@@ -1956,35 +1956,6 @@ resource "aws_quicksight_analysis" "quicksuite" {
                   }
                 }
               }
-              trend_groups {
-                date_dimension_field {
-                  field_id = "professional-hours-trend"
-                  column {
-                    data_set_identifier = "messages"
-                    column_name         = "Timestamp"
-                  }
-                  date_granularity = "DAY"
-                }
-              }
-            }
-            sort_configuration {
-              trend_group_sort {
-                field_sort {
-                  field_id  = "professional-hours-trend"
-                  direction = "ASC"
-                }
-              }
-            }
-            kpi_options {
-              trend_arrows {
-                visibility = "VISIBLE"
-              }
-              sparkline {
-                visibility         = "VISIBLE"
-                type               = "LINE"
-                tooltip_visibility = "VISIBLE"
-              }
-              primary_value_display_type = "ACTUAL"
             }
           }
         }
@@ -2018,35 +1989,6 @@ resource "aws_quicksight_analysis" "quicksuite" {
                   }
                 }
               }
-              trend_groups {
-                date_dimension_field {
-                  field_id = "enterprise-hours-trend"
-                  column {
-                    data_set_identifier = "messages"
-                    column_name         = "Timestamp"
-                  }
-                  date_granularity = "DAY"
-                }
-              }
-            }
-            sort_configuration {
-              trend_group_sort {
-                field_sort {
-                  field_id  = "enterprise-hours-trend"
-                  direction = "ASC"
-                }
-              }
-            }
-            kpi_options {
-              trend_arrows {
-                visibility = "VISIBLE"
-              }
-              sparkline {
-                visibility         = "VISIBLE"
-                type               = "LINE"
-                tooltip_visibility = "VISIBLE"
-              }
-              primary_value_display_type = "ACTUAL"
             }
           }
         }
@@ -2080,35 +2022,6 @@ resource "aws_quicksight_analysis" "quicksuite" {
                   }
                 }
               }
-              trend_groups {
-                date_dimension_field {
-                  field_id = "additional-hours-trend"
-                  column {
-                    data_set_identifier = "messages"
-                    column_name         = "Timestamp"
-                  }
-                  date_granularity = "DAY"
-                }
-              }
-            }
-            sort_configuration {
-              trend_group_sort {
-                field_sort {
-                  field_id  = "additional-hours-trend"
-                  direction = "ASC"
-                }
-              }
-            }
-            kpi_options {
-              trend_arrows {
-                visibility = "VISIBLE"
-              }
-              sparkline {
-                visibility         = "VISIBLE"
-                type               = "LINE"
-                tooltip_visibility = "VISIBLE"
-              }
-              primary_value_display_type = "ACTUAL"
             }
           }
         }
@@ -2263,35 +2176,6 @@ resource "aws_quicksight_analysis" "quicksuite" {
                   aggregation_function = "DISTINCT_COUNT"
                 }
               }
-              trend_groups {
-                date_dimension_field {
-                  field_id = "total-conversations-trend"
-                  column {
-                    data_set_identifier = "messages"
-                    column_name         = "Timestamp"
-                  }
-                  date_granularity = "DAY"
-                }
-              }
-            }
-            sort_configuration {
-              trend_group_sort {
-                field_sort {
-                  field_id  = "total-conversations-trend"
-                  direction = "ASC"
-                }
-              }
-            }
-            kpi_options {
-              trend_arrows {
-                visibility = "VISIBLE"
-              }
-              sparkline {
-                visibility         = "VISIBLE"
-                type               = "LINE"
-                tooltip_visibility = "VISIBLE"
-              }
-              primary_value_display_type = "ACTUAL"
             }
           }
         }
@@ -2325,35 +2209,6 @@ resource "aws_quicksight_analysis" "quicksuite" {
                   }
                 }
               }
-              trend_groups {
-                date_dimension_field {
-                  field_id = "total-queries-trend"
-                  column {
-                    data_set_identifier = "messages"
-                    column_name         = "Timestamp"
-                  }
-                  date_granularity = "DAY"
-                }
-              }
-            }
-            sort_configuration {
-              trend_group_sort {
-                field_sort {
-                  field_id  = "total-queries-trend"
-                  direction = "ASC"
-                }
-              }
-            }
-            kpi_options {
-              trend_arrows {
-                visibility = "VISIBLE"
-              }
-              sparkline {
-                visibility         = "VISIBLE"
-                type               = "LINE"
-                tooltip_visibility = "VISIBLE"
-              }
-              primary_value_display_type = "ACTUAL"
             }
           }
         }
@@ -2387,35 +2242,6 @@ resource "aws_quicksight_analysis" "quicksuite" {
                   }
                 }
               }
-              trend_groups {
-                date_dimension_field {
-                  field_id = "avg-queries-per-user-trend"
-                  column {
-                    data_set_identifier = "messages"
-                    column_name         = "Timestamp"
-                  }
-                  date_granularity = "DAY"
-                }
-              }
-            }
-            sort_configuration {
-              trend_group_sort {
-                field_sort {
-                  field_id  = "avg-queries-per-user-trend"
-                  direction = "ASC"
-                }
-              }
-            }
-            kpi_options {
-              trend_arrows {
-                visibility = "VISIBLE"
-              }
-              sparkline {
-                visibility         = "VISIBLE"
-                type               = "LINE"
-                tooltip_visibility = "VISIBLE"
-              }
-              primary_value_display_type = "ACTUAL"
             }
           }
         }
@@ -2449,35 +2275,6 @@ resource "aws_quicksight_analysis" "quicksuite" {
                   }
                 }
               }
-              trend_groups {
-                date_dimension_field {
-                  field_id = "avg-queries-per-conv-trend"
-                  column {
-                    data_set_identifier = "messages"
-                    column_name         = "Timestamp"
-                  }
-                  date_granularity = "DAY"
-                }
-              }
-            }
-            sort_configuration {
-              trend_group_sort {
-                field_sort {
-                  field_id  = "avg-queries-per-conv-trend"
-                  direction = "ASC"
-                }
-              }
-            }
-            kpi_options {
-              trend_arrows {
-                visibility = "VISIBLE"
-              }
-              sparkline {
-                visibility         = "VISIBLE"
-                type               = "LINE"
-                tooltip_visibility = "VISIBLE"
-              }
-              primary_value_display_type = "ACTUAL"
             }
           }
         }
@@ -3051,35 +2848,6 @@ resource "aws_quicksight_analysis" "quicksuite" {
                   aggregation_function = "DISTINCT_COUNT"
                 }
               }
-              trend_groups {
-                date_dimension_field {
-                  field_id = "dd-active-users-trend"
-                  column {
-                    data_set_identifier = "messages"
-                    column_name         = "Timestamp"
-                  }
-                  date_granularity = "DAY"
-                }
-              }
-            }
-            sort_configuration {
-              trend_group_sort {
-                field_sort {
-                  field_id  = "dd-active-users-trend"
-                  direction = "ASC"
-                }
-              }
-            }
-            kpi_options {
-              trend_arrows {
-                visibility = "VISIBLE"
-              }
-              sparkline {
-                visibility         = "VISIBLE"
-                type               = "LINE"
-                tooltip_visibility = "VISIBLE"
-              }
-              primary_value_display_type = "ACTUAL"
             }
           }
         }
@@ -3113,35 +2881,6 @@ resource "aws_quicksight_analysis" "quicksuite" {
                   }
                 }
               }
-              trend_groups {
-                date_dimension_field {
-                  field_id = "dd-stickiness-trend"
-                  column {
-                    data_set_identifier = "messages"
-                    column_name         = "Timestamp"
-                  }
-                  date_granularity = "DAY"
-                }
-              }
-            }
-            sort_configuration {
-              trend_group_sort {
-                field_sort {
-                  field_id  = "dd-stickiness-trend"
-                  direction = "ASC"
-                }
-              }
-            }
-            kpi_options {
-              trend_arrows {
-                visibility = "VISIBLE"
-              }
-              sparkline {
-                visibility         = "VISIBLE"
-                type               = "LINE"
-                tooltip_visibility = "VISIBLE"
-              }
-              primary_value_display_type = "ACTUAL"
             }
           }
         }
@@ -3173,35 +2912,6 @@ resource "aws_quicksight_analysis" "quicksuite" {
                   aggregation_function = "DISTINCT_COUNT"
                 }
               }
-              trend_groups {
-                date_dimension_field {
-                  field_id = "dd-active-pct-trend"
-                  column {
-                    data_set_identifier = "messages"
-                    column_name         = "Timestamp"
-                  }
-                  date_granularity = "DAY"
-                }
-              }
-            }
-            sort_configuration {
-              trend_group_sort {
-                field_sort {
-                  field_id  = "dd-active-pct-trend"
-                  direction = "ASC"
-                }
-              }
-            }
-            kpi_options {
-              trend_arrows {
-                visibility = "VISIBLE"
-              }
-              sparkline {
-                visibility         = "VISIBLE"
-                type               = "LINE"
-                tooltip_visibility = "VISIBLE"
-              }
-              primary_value_display_type = "ACTUAL"
             }
           }
         }
@@ -3971,35 +3681,6 @@ resource "aws_quicksight_analysis" "quicksuite" {
                   }
                 }
               }
-              trend_groups {
-                date_dimension_field {
-                  field_id = "dd-feedback-rate-trend"
-                  column {
-                    data_set_identifier = "messages"
-                    column_name         = "Timestamp"
-                  }
-                  date_granularity = "DAY"
-                }
-              }
-            }
-            sort_configuration {
-              trend_group_sort {
-                field_sort {
-                  field_id  = "dd-feedback-rate-trend"
-                  direction = "ASC"
-                }
-              }
-            }
-            kpi_options {
-              trend_arrows {
-                visibility = "VISIBLE"
-              }
-              sparkline {
-                visibility         = "VISIBLE"
-                type               = "LINE"
-                tooltip_visibility = "VISIBLE"
-              }
-              primary_value_display_type = "ACTUAL"
             }
           }
         }
@@ -4203,35 +3884,6 @@ resource "aws_quicksight_analysis" "quicksuite" {
                   aggregation_function = "DISTINCT_COUNT"
                 }
               }
-              trend_groups {
-                date_dimension_field {
-                  field_id = "dd-unused-total-trend"
-                  column {
-                    data_set_identifier = "messages"
-                    column_name         = "Timestamp"
-                  }
-                  date_granularity = "DAY"
-                }
-              }
-            }
-            sort_configuration {
-              trend_group_sort {
-                field_sort {
-                  field_id  = "dd-unused-total-trend"
-                  direction = "ASC"
-                }
-              }
-            }
-            kpi_options {
-              trend_arrows {
-                visibility = "VISIBLE"
-              }
-              sparkline {
-                visibility         = "VISIBLE"
-                type               = "LINE"
-                tooltip_visibility = "VISIBLE"
-              }
-              primary_value_display_type = "ACTUAL"
             }
           }
         }
@@ -4263,35 +3915,6 @@ resource "aws_quicksight_analysis" "quicksuite" {
                   aggregation_function = "DISTINCT_COUNT"
                 }
               }
-              trend_groups {
-                date_dimension_field {
-                  field_id = "dd-unused-pro-trend"
-                  column {
-                    data_set_identifier = "messages"
-                    column_name         = "Timestamp"
-                  }
-                  date_granularity = "DAY"
-                }
-              }
-            }
-            sort_configuration {
-              trend_group_sort {
-                field_sort {
-                  field_id  = "dd-unused-pro-trend"
-                  direction = "ASC"
-                }
-              }
-            }
-            kpi_options {
-              trend_arrows {
-                visibility = "VISIBLE"
-              }
-              sparkline {
-                visibility         = "VISIBLE"
-                type               = "LINE"
-                tooltip_visibility = "VISIBLE"
-              }
-              primary_value_display_type = "ACTUAL"
             }
           }
         }
@@ -4323,35 +3946,6 @@ resource "aws_quicksight_analysis" "quicksuite" {
                   aggregation_function = "DISTINCT_COUNT"
                 }
               }
-              trend_groups {
-                date_dimension_field {
-                  field_id = "dd-unused-enterprise-trend"
-                  column {
-                    data_set_identifier = "messages"
-                    column_name         = "Timestamp"
-                  }
-                  date_granularity = "DAY"
-                }
-              }
-            }
-            sort_configuration {
-              trend_group_sort {
-                field_sort {
-                  field_id  = "dd-unused-enterprise-trend"
-                  direction = "ASC"
-                }
-              }
-            }
-            kpi_options {
-              trend_arrows {
-                visibility = "VISIBLE"
-              }
-              sparkline {
-                visibility         = "VISIBLE"
-                type               = "LINE"
-                tooltip_visibility = "VISIBLE"
-              }
-              primary_value_display_type = "ACTUAL"
             }
           }
         }
@@ -4713,35 +4307,6 @@ resource "aws_quicksight_analysis" "quicksuite" {
                     }
                   }
                 }
-                trend_groups {
-                  date_dimension_field {
-                    field_id = "kpi-asset-spaces-trend"
-                    column {
-                      data_set_identifier = "asset-inventory"
-                      column_name         = "Timestamp"
-                    }
-                    date_granularity = "DAY"
-                  }
-                }
-              }
-              sort_configuration {
-                trend_group_sort {
-                  field_sort {
-                    field_id  = "kpi-asset-spaces-trend"
-                    direction = "ASC"
-                  }
-                }
-              }
-              kpi_options {
-                trend_arrows {
-                  visibility = "VISIBLE"
-                }
-                sparkline {
-                  visibility         = "VISIBLE"
-                  type               = "LINE"
-                  tooltip_visibility = "VISIBLE"
-                }
-                primary_value_display_type = "ACTUAL"
               }
             }
           }
@@ -4775,35 +4340,6 @@ resource "aws_quicksight_analysis" "quicksuite" {
                     }
                   }
                 }
-                trend_groups {
-                  date_dimension_field {
-                    field_id = "kpi-asset-kbs-trend"
-                    column {
-                      data_set_identifier = "asset-inventory"
-                      column_name         = "Timestamp"
-                    }
-                    date_granularity = "DAY"
-                  }
-                }
-              }
-              sort_configuration {
-                trend_group_sort {
-                  field_sort {
-                    field_id  = "kpi-asset-kbs-trend"
-                    direction = "ASC"
-                  }
-                }
-              }
-              kpi_options {
-                trend_arrows {
-                  visibility = "VISIBLE"
-                }
-                sparkline {
-                  visibility         = "VISIBLE"
-                  type               = "LINE"
-                  tooltip_visibility = "VISIBLE"
-                }
-                primary_value_display_type = "ACTUAL"
               }
             }
           }
@@ -4837,35 +4373,6 @@ resource "aws_quicksight_analysis" "quicksuite" {
                     }
                   }
                 }
-                trend_groups {
-                  date_dimension_field {
-                    field_id = "kpi-asset-flows-trend"
-                    column {
-                      data_set_identifier = "asset-inventory"
-                      column_name         = "Timestamp"
-                    }
-                    date_granularity = "DAY"
-                  }
-                }
-              }
-              sort_configuration {
-                trend_group_sort {
-                  field_sort {
-                    field_id  = "kpi-asset-flows-trend"
-                    direction = "ASC"
-                  }
-                }
-              }
-              kpi_options {
-                trend_arrows {
-                  visibility = "VISIBLE"
-                }
-                sparkline {
-                  visibility         = "VISIBLE"
-                  type               = "LINE"
-                  tooltip_visibility = "VISIBLE"
-                }
-                primary_value_display_type = "ACTUAL"
               }
             }
           }
@@ -4899,35 +4406,6 @@ resource "aws_quicksight_analysis" "quicksuite" {
                     }
                   }
                 }
-                trend_groups {
-                  date_dimension_field {
-                    field_id = "kpi-asset-agents-trend"
-                    column {
-                      data_set_identifier = "asset-inventory"
-                      column_name         = "Timestamp"
-                    }
-                    date_granularity = "DAY"
-                  }
-                }
-              }
-              sort_configuration {
-                trend_group_sort {
-                  field_sort {
-                    field_id  = "kpi-asset-agents-trend"
-                    direction = "ASC"
-                  }
-                }
-              }
-              kpi_options {
-                trend_arrows {
-                  visibility = "VISIBLE"
-                }
-                sparkline {
-                  visibility         = "VISIBLE"
-                  type               = "LINE"
-                  tooltip_visibility = "VISIBLE"
-                }
-                primary_value_display_type = "ACTUAL"
               }
             }
           }
@@ -4961,35 +4439,6 @@ resource "aws_quicksight_analysis" "quicksuite" {
                     }
                   }
                 }
-                trend_groups {
-                  date_dimension_field {
-                    field_id = "kpi-asset-documents-trend"
-                    column {
-                      data_set_identifier = "asset-inventory"
-                      column_name         = "Timestamp"
-                    }
-                    date_granularity = "DAY"
-                  }
-                }
-              }
-              sort_configuration {
-                trend_group_sort {
-                  field_sort {
-                    field_id  = "kpi-asset-documents-trend"
-                    direction = "ASC"
-                  }
-                }
-              }
-              kpi_options {
-                trend_arrows {
-                  visibility = "VISIBLE"
-                }
-                sparkline {
-                  visibility         = "VISIBLE"
-                  type               = "LINE"
-                  tooltip_visibility = "VISIBLE"
-                }
-                primary_value_display_type = "ACTUAL"
               }
             }
           }
@@ -6684,6 +6133,24 @@ resource "aws_quicksight_analysis" "quicksuite" {
               column_span  = 6
               row_span     = 1
             }
+            elements {
+              element_type = "FILTER_CONTROL"
+              element_id   = "users-days-chat-control"
+              column_span  = 4
+              row_span     = 1
+            }
+            elements {
+              element_type = "FILTER_CONTROL"
+              element_id   = "users-days-agent-control"
+              column_span  = 4
+              row_span     = 1
+            }
+            elements {
+              element_type = "FILTER_CONTROL"
+              element_id   = "users-days-overall-control"
+              column_span  = 4
+              row_span     = 1
+            }
           }
         }
       }
@@ -6734,6 +6201,39 @@ resource "aws_quicksight_analysis" "quicksuite" {
           title             = "Employee Number"
           source_filter_id  = "users-empnum-filter"
           type              = "MULTI_SELECT"
+        }
+      }
+      filter_controls {
+        slider {
+          filter_control_id = "users-days-chat-control"
+          title             = "Days Since Last Chat (≥)"
+          source_filter_id  = "users-days-chat-filter"
+          type              = "SINGLE_POINT"
+          maximum_value     = 9999
+          minimum_value     = 0
+          step_size         = 1
+        }
+      }
+      filter_controls {
+        slider {
+          filter_control_id = "users-days-agent-control"
+          title             = "Days Since Last Agent Use (≥)"
+          source_filter_id  = "users-days-agent-filter"
+          type              = "SINGLE_POINT"
+          maximum_value     = 9999
+          minimum_value     = 0
+          step_size         = 1
+        }
+      }
+      filter_controls {
+        slider {
+          filter_control_id = "users-days-overall-control"
+          title             = "Days Since Last Use (≥)"
+          source_filter_id  = "users-days-overall-filter"
+          type              = "SINGLE_POINT"
+          maximum_value     = 9999
+          minimum_value     = 0
+          step_size         = 1
         }
       }
 
@@ -6984,6 +6484,33 @@ resource "aws_quicksight_analysis" "quicksuite" {
                     column {
                       data_set_identifier = "users"
                       column_name         = "Agent Hours Allotment"
+                    }
+                  }
+                }
+                group_by {
+                  numerical_dimension_field {
+                    field_id = "users-tbl-days-chat"
+                    column {
+                      data_set_identifier = "users"
+                      column_name         = "Days Since Last Chat"
+                    }
+                  }
+                }
+                group_by {
+                  numerical_dimension_field {
+                    field_id = "users-tbl-days-agent"
+                    column {
+                      data_set_identifier = "users"
+                      column_name         = "Days Since Last Agent Use"
+                    }
+                  }
+                }
+                group_by {
+                  numerical_dimension_field {
+                    field_id = "users-tbl-days-overall"
+                    column {
+                      data_set_identifier = "users"
+                      column_name         = "Days Since Last Use"
                     }
                   }
                 }
@@ -7670,7 +7197,7 @@ resource "aws_quicksight_analysis" "quicksuite" {
 resource "aws_quicksight_template" "quicksuite" {
   template_id         = "quicksuite-analytics"
   name                = "Amazon Quick Suite Adoption Template"
-  version_description = "v13"
+  version_description = "v15"
 
   source_entity {
     source_analysis {
@@ -7729,7 +7256,7 @@ resource "aws_quicksight_template" "quicksuite" {
 resource "aws_quicksight_dashboard" "quicksuite" {
   dashboard_id        = "quicksuite-analytics"
   name                = "Amazon Quick Suite Adoption"
-  version_description = "v13"
+  version_description = "v15"
 
   source_entity {
     source_template {

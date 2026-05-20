@@ -212,6 +212,20 @@ resource "aws_quicksight_data_set" "dataset_health" {
     ]
     principal = "arn:aws:quicksight:${data.aws_region.current.id}:${data.aws_caller_identity.current.account_id}:group/${var.quicksight_namespace}/${var.quicksight_admin_group}"
   }
+
+  dynamic "permissions" {
+    for_each = local.dashboard_viewer_arns
+    content {
+      actions = [
+        "quicksight:DescribeDataSet",
+        "quicksight:DescribeDataSetPermissions",
+        "quicksight:PassDataSet",
+        "quicksight:DescribeIngestion",
+        "quicksight:ListIngestions",
+      ]
+      principal = permissions.value
+    }
+  }
 }
 
 # SPICE Full Refresh Schedule — Dataset Health (daily 3am UTC)

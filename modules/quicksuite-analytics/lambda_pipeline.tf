@@ -50,8 +50,8 @@ resource "aws_s3_object" "dependencies_layer" {
   count  = var.lambda_layer_arn == null ? 1 : 0
   bucket = aws_s3_bucket.quicksuite_logs.id
   key    = "lambda-layers/dependencies-layer.zip"
-  source = "${path.module}/lambda/dependencies_layer/layer.zip"
-  etag   = fileexists("${path.module}/lambda/dependencies_layer/layer.zip") ? filemd5("${path.module}/lambda/dependencies_layer/layer.zip") : "pending-build"
+  source      = "${path.module}/lambda/dependencies_layer/layer.zip"
+  source_hash = fileexists("${path.module}/lambda/dependencies_layer/layer.zip") ? filemd5("${path.module}/lambda/dependencies_layer/layer.zip") : "pending-build"
 
   depends_on = [null_resource.dependencies_layer_build]
 }
@@ -66,6 +66,10 @@ resource "aws_lambda_layer_version" "dependencies" {
   source_code_hash    = fileexists("${path.module}/lambda/dependencies_layer/layer.zip") ? filebase64sha256("${path.module}/lambda/dependencies_layer/layer.zip") : "pending-build"
   description         = "Shared dependencies: boto3 + pyarrow"
   depends_on          = [aws_s3_object.dependencies_layer]
+
+  lifecycle {
+    ignore_changes = [s3_object_version]
+  }
 }
 
 # Lambda archives
@@ -121,6 +125,7 @@ resource "aws_lambda_function" "parser" {
   architectures    = ["arm64"]
   layers           = [local.lambda_layer_arn]
   timeout          = 60
+  memory_size      = 1024
   source_code_hash = data.archive_file.parser.output_base64sha256
 }
 
@@ -155,6 +160,7 @@ resource "aws_lambda_function" "writer" {
   architectures    = ["arm64"]
   layers           = [local.lambda_layer_arn]
   timeout          = 60
+  memory_size      = 1024
   source_code_hash = data.archive_file.writer.output_base64sha256
 
   environment {

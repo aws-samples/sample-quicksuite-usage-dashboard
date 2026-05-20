@@ -21,8 +21,39 @@ resource "aws_quicksight_data_set" "users" {
                u.quicksight_role,
                u.license_type,
                u.user_tier,
-               CAST(u.monthly_agent_hours_allotment AS VARCHAR) AS monthly_agent_hours_allotment
+               CAST(u.monthly_agent_hours_allotment AS VARCHAR) AS monthly_agent_hours_allotment,
+               coalesce(
+                 date_diff('day', from_unixtime(c.last_chat_ms / 1000), current_timestamp),
+                 99999
+               ) AS days_since_last_used_chat,
+               coalesce(
+                 date_diff('day', from_unixtime(a.last_agent_sec), current_timestamp),
+                 99999
+               ) AS days_since_last_used_agent,
+               CASE
+                 WHEN c.last_chat_ms IS NULL AND a.last_agent_sec IS NULL THEN 99999
+                 ELSE date_diff(
+                   'day',
+                   greatest(
+                     coalesce(from_unixtime(c.last_chat_ms / 1000), timestamp '1970-01-01 00:00:00'),
+                     coalesce(from_unixtime(a.last_agent_sec),      timestamp '1970-01-01 00:00:00')
+                   ),
+                   current_timestamp
+                 )
+               END AS days_since_last_used
         FROM ${aws_glue_catalog_database.quicksuite.name}.user_attributes u
+        LEFT JOIN (
+          SELECT regexp_extract(user_arn, '[^/]+$') AS username,
+                 MAX(event_timestamp) AS last_chat_ms
+          FROM ${aws_glue_catalog_database.quicksuite.name}.message_enriched
+          GROUP BY 1
+        ) c ON c.username = u.username
+        LEFT JOIN (
+          SELECT regexp_extract(user_arn, '[^/]+$') AS username,
+                 MAX(event_timestamp) AS last_agent_sec
+          FROM ${aws_glue_catalog_database.quicksuite.name}.agent_hours_enriched
+          GROUP BY 1
+        ) a ON a.username = u.username
       EOT
       columns {
         name = "user_id"
@@ -71,6 +102,18 @@ resource "aws_quicksight_data_set" "users" {
       columns {
         name = "monthly_agent_hours_allotment"
         type = "STRING"
+      }
+      columns {
+        name = "days_since_last_used_chat"
+        type = "INTEGER"
+      }
+      columns {
+        name = "days_since_last_used_agent"
+        type = "INTEGER"
+      }
+      columns {
+        name = "days_since_last_used"
+        type = "INTEGER"
       }
     }
   }
@@ -147,6 +190,24 @@ resource "aws_quicksight_data_set" "users" {
         new_column_name = "Agent Hours Allotment"
       }
     }
+    data_transforms {
+      rename_column_operation {
+        column_name     = "days_since_last_used_chat"
+        new_column_name = "Days Since Last Chat"
+      }
+    }
+    data_transforms {
+      rename_column_operation {
+        column_name     = "days_since_last_used_agent"
+        new_column_name = "Days Since Last Agent Use"
+      }
+    }
+    data_transforms {
+      rename_column_operation {
+        column_name     = "days_since_last_used"
+        new_column_name = "Days Since Last Use"
+      }
+    }
   }
 
   permissions {
@@ -163,5 +224,19 @@ resource "aws_quicksight_data_set" "users" {
       "quicksight:UpdateDataSetPermissions",
     ]
     principal = "arn:aws:quicksight:${data.aws_region.current.id}:${data.aws_caller_identity.current.account_id}:group/${var.quicksight_namespace}/${var.quicksight_admin_group}"
+  }
+
+  dynamic "permissions" {
+    for_each = local.dashboard_viewer_arns
+    content {
+      actions = [
+        "quicksight:DescribeDataSet",
+        "quicksight:DescribeDataSetPermissions",
+        "quicksight:PassDataSet",
+        "quicksight:DescribeIngestion",
+        "quicksight:ListIngestions",
+      ]
+      principal = permissions.value
+    }
   }
 }
