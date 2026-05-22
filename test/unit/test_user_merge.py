@@ -195,6 +195,38 @@ def test_merge_derives_allotment(mock_s3_raw, monkeypatch, qs_role, expected_all
     assert record["monthly_agent_hours_allotment"] == expected_allotment
 
 
+@pytest.mark.parametrize("qs_role,expected_research_allotment", [
+    ("ADMIN_PRO", 4.0),
+    ("AUTHOR_PRO", 4.0),
+    ("READER_PRO", 2.0),
+    ("ADMIN", 0.0),
+    ("AUTHOR", 0.0),
+    ("READER", 0.0),
+])
+@patch("index.s3")
+def test_merge_derives_research_allotment(mock_s3_raw, monkeypatch, qs_role, expected_research_allotment):
+    """Research hours allotment should be derived correctly from QS role."""
+    monkeypatch.setenv("BUCKET", "test-bucket")
+    monkeypatch.setenv("OUTPUT_KEY", "user_attributes/users.jsonl")
+
+    import index
+
+    idc_user = {**_IDC_USER, "user_id": "user-test", "username": "testuser"}
+    qs_data = {"testuser": {"quicksight_role": qs_role, "quicksight_email": "t@t.com", "quicksight_active": True}}
+
+    merged_mock = _make_s3_mock([idc_user], qs_data)
+    mock_s3_raw.get_object.side_effect = merged_mock.get_object.side_effect
+    mock_s3_raw.get_paginator.return_value = merged_mock.get_paginator.return_value
+    mock_s3_raw.put_object.return_value = {}
+    mock_s3_raw.delete_object.return_value = {}
+
+    index.handler({"qs_list_key": "temp/qs_users.json"}, None)
+
+    put_call = mock_s3_raw.put_object.call_args.kwargs
+    record = json.loads(put_call["Body"].decode().strip())
+    assert record["monthly_research_hours_allotment"] == expected_research_allotment
+
+
 @patch("index.s3")
 def test_merge_writes_jsonl(mock_s3_raw, monkeypatch):
     """Output should be valid JSONL (one JSON object per line) with synced_at timestamp."""
@@ -295,6 +327,7 @@ def test_merge_idc_user_not_in_qs_gets_standard_license(mock_s3_raw, monkeypatch
     assert record["quicksight_role"] is None
     assert record["license_type"] == "Standard"
     assert record["monthly_agent_hours_allotment"] == 0.0
+    assert record["monthly_research_hours_allotment"] == 0.0
 
 
 # ---------------------------------------------------------------------------

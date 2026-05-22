@@ -31,4 +31,6 @@ temp/
 
 # Old project reference (local only)
 old_project_reference/
-references/
+
+# Troubleshoot artifacts (local only — not for public repo)
+troubleshoot/

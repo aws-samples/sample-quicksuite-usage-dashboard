@@ -1,4 +1,9 @@
 locals {
+  # Auto-bumps the QuickSight Template + Dashboard version on any edit to this file.
+  # Eliminates manual `vN -> vN+1` bumps and the concurrent-PR collision that kept
+  # the previous Pro/Ent license filters from propagating to the published dashboard.
+  dashboard_version = "h${substr(filesha1("${path.module}/quicksight_dashboard.tf"), 0, 8)}"
+
   kpi_title = {
     total_messages               = "<visual-title>\n  <inline font-size=\"20px\">Total Messages</inline>\n</visual-title>"
     trending_last_month          = "<visual-title>\n  <inline font-size=\"20px\">Trending last month</inline>\n</visual-title>"
@@ -94,8 +99,7 @@ locals {
     category_trend        = "<visual-title>\n  <inline font-size=\"20px\">Category Trend Over Time</inline>\n</visual-title>"
     customer_info_pie     = "<visual-title>\n  <inline font-size=\"20px\">Contains Customer Info</inline>\n</visual-title>"
     category_by_dept      = "<visual-title>\n  <inline font-size=\"20px\">Top Categories by Department</inline>\n</visual-title>"
-    top_by_messages       = "<visual-title>\n  <inline font-size=\"20px\">Top Users by Messages</inline>\n</visual-title>"
-    top_by_conversations  = "<visual-title>\n  <inline font-size=\"20px\">Top Users by Conversations</inline>\n</visual-title>"
+    usage_per_user        = "<visual-title>\n  <inline font-size=\"20px\">Usage per User</inline>\n</visual-title>"
     idle_users            = "<visual-title>\n  <inline font-size=\"20px\">Idle Users</inline>\n</visual-title>"
   }
   cat_subtitle = {
@@ -105,8 +109,7 @@ locals {
     category_trend        = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Weekly category trend (top categories)</inline>\n</visual-subtitle>"
     customer_info_pie     = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Percentage of messages containing customer information</inline>\n</visual-subtitle>"
     category_by_dept      = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Category distribution by department</inline>\n</visual-subtitle>"
-    top_by_messages       = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Users with most messages in selected period</inline>\n</visual-subtitle>"
-    top_by_conversations  = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Users with most conversations in selected period</inline>\n</visual-subtitle>"
+    usage_per_user        = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Per-user activity and hours consumed in selected period</inline>\n</visual-subtitle>"
     idle_users            = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Licensed users with no messages in past 90 days (fixed window, not affected by date filter)</inline>\n</visual-subtitle>"
   }
 
@@ -174,58 +177,60 @@ locals {
 
   # Dive Deep tab titles
   dd_kpi_title = {
-    active_users      = "<visual-title>\n  <inline font-size=\"20px\">Active Users</inline>\n</visual-title>"
-    stickiness        = "<visual-title>\n  <inline font-size=\"20px\">Stickiness Ratio</inline>\n</visual-title>"
-    active_pct        = "<visual-title>\n  <inline font-size=\"20px\">Active AI Users</inline>\n</visual-title>"
-    feedback_rate     = "<visual-title>\n  <inline font-size=\"20px\">Feedback Count</inline>\n</visual-title>"
-    unused_total      = "<visual-title>\n  <inline font-size=\"20px\">Unused Licenses (Total)</inline>\n</visual-title>"
-    unused_pro        = "<visual-title>\n  <inline font-size=\"20px\">Unused Licenses (Pro)</inline>\n</visual-title>"
-    unused_enterprise = "<visual-title>\n  <inline font-size=\"20px\">Unused Licenses (Enterprise)</inline>\n</visual-title>"
+    active_users  = "<visual-title>\n  <inline font-size=\"20px\">Active Users</inline>\n</visual-title>"
+    stickiness    = "<visual-title>\n  <inline font-size=\"20px\">Stickiness Ratio</inline>\n</visual-title>"
+    active_pct    = "<visual-title>\n  <inline font-size=\"20px\">Active AI Users</inline>\n</visual-title>"
+    feedback_rate = "<visual-title>\n  <inline font-size=\"20px\">Feedback Count</inline>\n</visual-title>"
   }
   dd_kpi_subtitle = {
-    active_users      = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Distinct users with chat messages in period</inline>\n</visual-subtitle>"
-    stickiness        = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Daily active / monthly active ratio</inline>\n</visual-subtitle>"
-    active_pct        = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Users who sent at least one AI message</inline>\n</visual-subtitle>"
-    feedback_rate     = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Total feedback submissions in period</inline>\n</visual-subtitle>"
-    unused_total      = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Licensed users with Dormant/Churned/Never Active tier</inline>\n</visual-subtitle>"
-    unused_pro        = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Professional users not active in period</inline>\n</visual-subtitle>"
-    unused_enterprise = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Enterprise users not active in period</inline>\n</visual-subtitle>"
+    active_users  = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Distinct users with chat messages in period</inline>\n</visual-subtitle>"
+    stickiness    = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Daily active / monthly active ratio</inline>\n</visual-subtitle>"
+    active_pct    = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Users who sent at least one AI message</inline>\n</visual-subtitle>"
+    feedback_rate = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Total feedback submissions in period</inline>\n</visual-subtitle>"
   }
   dd_chart_title = {
-    top_users           = "<visual-title>\n  <inline font-size=\"20px\">Top 20 Users by Messages</inline>\n</visual-title>"
-    by_department       = "<visual-title>\n  <inline font-size=\"20px\">Activity by Department</inline>\n</visual-title>"
-    by_country          = "<visual-title>\n  <inline font-size=\"20px\">Activity by Country</inline>\n</visual-title>"
-    user_activity_table = "<visual-title>\n  <inline font-size=\"20px\">User Activity</inline>\n</visual-title>"
-    tier_breakdown      = "<visual-title>\n  <inline font-size=\"20px\">User Tier Breakdown</inline>\n</visual-title>"
-    status_dist         = "<visual-title>\n  <inline font-size=\"20px\">Status Distribution</inline>\n</visual-title>"
-    blocked_trend       = "<visual-title>\n  <inline font-size=\"20px\">Blocked Requests Trend</inline>\n</visual-title>"
-    by_agent            = "<visual-title>\n  <inline font-size=\"20px\">Messages by Agent</inline>\n</visual-title>"
-    plugins             = "<visual-title>\n  <inline font-size=\"20px\">Plugin Utilization</inline>\n</visual-title>"
-    hour_of_day         = "<visual-title>\n  <inline font-size=\"20px\">Messages by Hour of Day</inline>\n</visual-title>"
-    day_of_week         = "<visual-title>\n  <inline font-size=\"20px\">Messages by Day of Week</inline>\n</visual-title>"
-    daily_volume        = "<visual-title>\n  <inline font-size=\"20px\">Daily Message Volume</inline>\n</visual-title>"
-    top_resources       = "<visual-title>\n  <inline font-size=\"20px\">Top Resources Queried</inline>\n</visual-title>"
-    feedback_users      = "<visual-title>\n  <inline font-size=\"20px\">Top 10 Feedback Users</inline>\n</visual-title>"
-    resource_type       = "<visual-title>\n  <inline font-size=\"20px\">Resource Type Distribution</inline>\n</visual-title>"
-    agent_hours_table   = "<visual-title>\n  <inline font-size=\"20px\">Top 10 Agent Hours by User</inline>\n</visual-title>"
+    top_users                = "<visual-title>\n  <inline font-size=\"20px\">Top 20 Users by Messages</inline>\n</visual-title>"
+    by_department            = "<visual-title>\n  <inline font-size=\"20px\">Activity by Department</inline>\n</visual-title>"
+    by_country               = "<visual-title>\n  <inline font-size=\"20px\">Activity by Country</inline>\n</visual-title>"
+    user_activity_table      = "<visual-title>\n  <inline font-size=\"20px\">User Activity</inline>\n</visual-title>"
+    tier_breakdown           = "<visual-title>\n  <inline font-size=\"20px\">User Tier Breakdown</inline>\n</visual-title>"
+    status_dist              = "<visual-title>\n  <inline font-size=\"20px\">Status Distribution</inline>\n</visual-title>"
+    blocked_trend            = "<visual-title>\n  <inline font-size=\"20px\">Blocked Requests Trend</inline>\n</visual-title>"
+    by_agent                 = "<visual-title>\n  <inline font-size=\"20px\">Messages by Agent</inline>\n</visual-title>"
+    plugins                  = "<visual-title>\n  <inline font-size=\"20px\">Plugin Utilization</inline>\n</visual-title>"
+    hour_of_day              = "<visual-title>\n  <inline font-size=\"20px\">Messages by Hour of Day</inline>\n</visual-title>"
+    day_of_week              = "<visual-title>\n  <inline font-size=\"20px\">Messages by Day of Week</inline>\n</visual-title>"
+    daily_volume             = "<visual-title>\n  <inline font-size=\"20px\">Daily Message Volume</inline>\n</visual-title>"
+    top_resources            = "<visual-title>\n  <inline font-size=\"20px\">Top Resources Queried</inline>\n</visual-title>"
+    feedback_users           = "<visual-title>\n  <inline font-size=\"20px\">Top 10 Feedback Users</inline>\n</visual-title>"
+    resource_type            = "<visual-title>\n  <inline font-size=\"20px\">Resource Type Distribution</inline>\n</visual-title>"
+    agent_hours_table        = "<visual-title>\n  <inline font-size=\"20px\">Top 10 Agent Hours by User</inline>\n</visual-title>"
+    hours_by_service_license = "<visual-title>\n  <inline font-size=\"20px\">Usage Hours by Reporting Service &amp; License Type</inline>\n</visual-title>"
+    hours_pivot              = "<visual-title>\n  <inline font-size=\"20px\">Hours: Service &#215; License</inline>\n</visual-title>"
+    hours_wow                = "<visual-title>\n  <inline font-size=\"20px\">Usage Hours Week-over-Week by License Type</inline>\n</visual-title>"
+    hours_mom                = "<visual-title>\n  <inline font-size=\"20px\">Usage Hours Month-over-Month by License Type</inline>\n</visual-title>"
   }
   dd_chart_subtitle = {
-    top_users           = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Top 20 users ranked by message count</inline>\n</visual-subtitle>"
-    by_department       = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Message count by department</inline>\n</visual-subtitle>"
-    by_country          = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Message count by country</inline>\n</visual-subtitle>"
-    user_activity_table = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Per-user message and conversation counts</inline>\n</visual-subtitle>"
-    tier_breakdown      = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Users by activity tier</inline>\n</visual-subtitle>"
-    status_dist         = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Message count by status</inline>\n</visual-subtitle>"
-    blocked_trend       = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Blocked messages over time</inline>\n</visual-subtitle>"
-    by_agent            = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Message count by agent</inline>\n</visual-subtitle>"
-    plugins             = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Plugin usage count by plugin ID</inline>\n</visual-subtitle>"
-    hour_of_day         = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Message distribution across hours 0-23</inline>\n</visual-subtitle>"
-    day_of_week         = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Message distribution by day of week</inline>\n</visual-subtitle>"
-    daily_volume        = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Daily chat message volume over time</inline>\n</visual-subtitle>"
-    top_resources       = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Most queried resources in period</inline>\n</visual-subtitle>"
-    feedback_users      = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Users with most feedback submissions</inline>\n</visual-subtitle>"
-    resource_type       = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Resource selections by type</inline>\n</visual-subtitle>"
-    agent_hours_table   = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Agent hours usage per user</inline>\n</visual-subtitle>"
+    top_users                = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Top 20 users ranked by message count</inline>\n</visual-subtitle>"
+    by_department            = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Message count by department</inline>\n</visual-subtitle>"
+    by_country               = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Message count by country</inline>\n</visual-subtitle>"
+    user_activity_table      = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Per-user message and conversation counts</inline>\n</visual-subtitle>"
+    tier_breakdown           = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Users by activity tier</inline>\n</visual-subtitle>"
+    status_dist              = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Message count by status</inline>\n</visual-subtitle>"
+    blocked_trend            = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Blocked messages over time</inline>\n</visual-subtitle>"
+    by_agent                 = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Message count by agent</inline>\n</visual-subtitle>"
+    plugins                  = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Plugin usage count by plugin ID</inline>\n</visual-subtitle>"
+    hour_of_day              = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Message distribution across hours 0-23</inline>\n</visual-subtitle>"
+    day_of_week              = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Message distribution by day of week</inline>\n</visual-subtitle>"
+    daily_volume             = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Daily chat message volume over time</inline>\n</visual-subtitle>"
+    top_resources            = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Most queried resources in period</inline>\n</visual-subtitle>"
+    feedback_users           = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Users with most feedback submissions</inline>\n</visual-subtitle>"
+    resource_type            = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Resource selections by type</inline>\n</visual-subtitle>"
+    agent_hours_table        = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Agent hours usage per user</inline>\n</visual-subtitle>"
+    hours_by_service_license = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Sum of usage hours from AGENT_HOURS_LOGS, stacked by license</inline>\n</visual-subtitle>"
+    hours_pivot              = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Exact sums; row + column totals</inline>\n</visual-subtitle>"
+    hours_wow                = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Weekly trend; one line per license type</inline>\n</visual-subtitle>"
+    hours_mom                = "<visual-subtitle>\n  <inline font-size=\"12px\" color=\"#666666\">Monthly trend; one line per license type</inline>\n</visual-subtitle>"
   }
 }
 
@@ -536,6 +541,99 @@ resource "aws_quicksight_analysis" "quicksuite" {
             scope      = "SELECTED_VISUALS"
             sheet_id   = "summary"
             visual_ids = ["kpi-professional-hours", "kpi-enterprise-hours", "kpi-additional-hours", "bar-hours-distribution", "line-additional-hours-trend"]
+          }
+        }
+      }
+      cross_dataset = "ALL_DATASETS"
+      status        = "ENABLED"
+    }
+
+    # Professional Hours KPI filter
+    filter_groups {
+      filter_group_id = "summary-pro-hours-filter-group"
+      filters {
+        category_filter {
+          filter_id = "summary-pro-hours-filter"
+          column {
+            data_set_identifier = "messages"
+            column_name         = "License Type"
+          }
+          configuration {
+            filter_list_configuration {
+              match_operator  = "CONTAINS"
+              category_values = ["Professional"]
+            }
+          }
+        }
+      }
+      scope_configuration {
+        selected_sheets {
+          sheet_visual_scoping_configurations {
+            scope      = "SELECTED_VISUALS"
+            sheet_id   = "summary"
+            visual_ids = ["kpi-professional-hours"]
+          }
+        }
+      }
+      cross_dataset = "ALL_DATASETS"
+      status        = "ENABLED"
+    }
+
+    # Enterprise Hours KPI filter
+    filter_groups {
+      filter_group_id = "summary-ent-hours-filter-group"
+      filters {
+        category_filter {
+          filter_id = "summary-ent-hours-filter"
+          column {
+            data_set_identifier = "messages"
+            column_name         = "License Type"
+          }
+          configuration {
+            filter_list_configuration {
+              match_operator  = "CONTAINS"
+              category_values = ["Enterprise"]
+            }
+          }
+        }
+      }
+      scope_configuration {
+        selected_sheets {
+          sheet_visual_scoping_configurations {
+            scope      = "SELECTED_VISUALS"
+            sheet_id   = "summary"
+            visual_ids = ["kpi-enterprise-hours"]
+          }
+        }
+      }
+      cross_dataset = "ALL_DATASETS"
+      status        = "ENABLED"
+    }
+
+    # Additional Hours filter (Usage Group = Extra)
+    filter_groups {
+      filter_group_id = "summary-additional-hours-filter-group"
+      filters {
+        category_filter {
+          filter_id = "summary-additional-hours-filter"
+          column {
+            data_set_identifier = "messages"
+            column_name         = "Usage Group"
+          }
+          configuration {
+            filter_list_configuration {
+              match_operator  = "CONTAINS"
+              category_values = ["Extra"]
+            }
+          }
+        }
+      }
+      scope_configuration {
+        selected_sheets {
+          sheet_visual_scoping_configurations {
+            scope      = "SELECTED_VISUALS"
+            sheet_id   = "summary"
+            visual_ids = ["kpi-additional-hours", "line-additional-hours-trend"]
           }
         }
       }
@@ -1026,9 +1124,15 @@ resource "aws_quicksight_analysis" "quicksuite" {
       scope_configuration {
         selected_sheets {
           sheet_visual_scoping_configurations {
-            scope      = "SELECTED_VISUALS"
-            sheet_id   = "dive-deep"
-            visual_ids = ["dd-table-agent-hours"]
+            scope    = "SELECTED_VISUALS"
+            sheet_id = "dive-deep"
+            visual_ids = [
+              "dd-bar-hours-service-license",
+              "dd-line-hours-mom",
+              "dd-line-hours-wow",
+              "dd-pivot-hours-service-license",
+              "dd-table-agent-hours",
+            ]
           }
         }
       }
@@ -1401,7 +1505,8 @@ resource "aws_quicksight_analysis" "quicksuite" {
       status        = "ENABLED"
     }
 
-    # CHAT_LOGS fixed filter — scoped to all categorization visuals
+    # CHAT_LOGS fixed filter — only the chat-derived category visuals (NOT cat-usage-per-user
+    # which needs AGENT_HOURS_LOGS rows for Research/Agent Hours Used)
     filter_groups {
       filter_group_id = "cat-logtype-filter-group"
       filters {
@@ -1422,8 +1527,16 @@ resource "aws_quicksight_analysis" "quicksuite" {
       scope_configuration {
         selected_sheets {
           sheet_visual_scoping_configurations {
-            scope    = "ALL_VISUALS"
+            scope    = "SELECTED_VISUALS"
             sheet_id = "categorization"
+            visual_ids = [
+              "cat-category-dist",
+              "cat-intent-dist",
+              "cat-heatmap",
+              "cat-trend",
+              "cat-customer-info",
+              "cat-dept-bar",
+            ]
           }
         }
       }
@@ -1431,7 +1544,8 @@ resource "aws_quicksight_analysis" "quicksuite" {
       status        = "ENABLED"
     }
 
-    # Exclude Uncategorized fixed filter — scoped to all categorization visuals
+    # Exclude Uncategorized — only the chat-derived category visuals (agent_hours rows have
+    # NULL Prompt Category, which DOES_NOT_CONTAIN would also strip)
     filter_groups {
       filter_group_id = "cat-exclude-uncategorized-filter-group"
       filters {
@@ -1452,8 +1566,50 @@ resource "aws_quicksight_analysis" "quicksuite" {
       scope_configuration {
         selected_sheets {
           sheet_visual_scoping_configurations {
-            scope    = "ALL_VISUALS"
+            scope    = "SELECTED_VISUALS"
             sheet_id = "categorization"
+            visual_ids = [
+              "cat-category-dist",
+              "cat-intent-dist",
+              "cat-heatmap",
+              "cat-trend",
+              "cat-customer-info",
+              "cat-dept-bar",
+            ]
+          }
+        }
+      }
+      cross_dataset = "ALL_DATASETS"
+      status        = "ENABLED"
+    }
+
+    # Drop rows with no matched user_attributes — keeps the "null user" aggregate
+    # of unmapped principals out of the Usage per User table. Real emails contain '@';
+    # null/empty don't, so this is equivalent to "Email IS NOT NULL".
+    filter_groups {
+      filter_group_id = "cat-upu-known-user-filter-group"
+      filters {
+        category_filter {
+          filter_id = "cat-upu-known-user-filter"
+          column {
+            data_set_identifier = "messages"
+            column_name         = "Email"
+          }
+          configuration {
+            custom_filter_configuration {
+              match_operator = "CONTAINS"
+              category_value = "@"
+              null_option    = "NON_NULLS_ONLY"
+            }
+          }
+        }
+      }
+      scope_configuration {
+        selected_sheets {
+          sheet_visual_scoping_configurations {
+            scope      = "SELECTED_VISUALS"
+            sheet_id   = "categorization"
+            visual_ids = ["cat-usage-per-user"]
           }
         }
       }
@@ -2853,37 +3009,46 @@ resource "aws_quicksight_analysis" "quicksuite" {
               row_span     = 8
             }
             # === Section 5: License & Cost ===
-            # Row 69-75: Unused License KPIs
+            # Row 69-76: Hours by Service x License (bar) + Pivot
             elements {
               element_type = "VISUAL"
-              element_id   = "dd-kpi-unused-total"
+              element_id   = "dd-bar-hours-service-license"
               column_index = 0
               row_index    = 69
-              column_span  = 12
-              row_span     = 7
+              column_span  = 24
+              row_span     = 8
             }
             elements {
               element_type = "VISUAL"
-              element_id   = "dd-kpi-unused-pro"
-              column_index = 12
-              row_index    = 69
-              column_span  = 12
-              row_span     = 7
-            }
-            elements {
-              element_type = "VISUAL"
-              element_id   = "dd-kpi-unused-enterprise"
+              element_id   = "dd-pivot-hours-service-license"
               column_index = 24
               row_index    = 69
               column_span  = 12
-              row_span     = 7
+              row_span     = 8
             }
-            # Row 76-83: Top 10 Agent Hours table (full width)
+            # Row 77-84: Usage Hours WoW (left) + MoM (right) line charts
+            elements {
+              element_type = "VISUAL"
+              element_id   = "dd-line-hours-wow"
+              column_index = 0
+              row_index    = 77
+              column_span  = 18
+              row_span     = 8
+            }
+            elements {
+              element_type = "VISUAL"
+              element_id   = "dd-line-hours-mom"
+              column_index = 18
+              row_index    = 77
+              column_span  = 18
+              row_span     = 8
+            }
+            # Row 85-92: Top 10 Agent Hours table (full width)
             elements {
               element_type = "VISUAL"
               element_id   = "dd-table-agent-hours"
               column_index = 0
-              row_index    = 76
+              row_index    = 85
               column_span  = 36
               row_span     = 8
             }
@@ -3934,99 +4099,6 @@ resource "aws_quicksight_analysis" "quicksuite" {
 
       # === Section 5: License & Cost Visuals ===
 
-      # KPI: Unused Licenses (Total) — users with tier in Never Active/Dormant/Churned
-      visuals {
-        kpi_visual {
-          visual_id = "dd-kpi-unused-total"
-          title {
-            format_text {
-              rich_text = local.dd_kpi_title.unused_total
-            }
-          }
-          subtitle {
-            format_text {
-              rich_text = local.dd_kpi_subtitle.unused_total
-            }
-          }
-          chart_configuration {
-            field_wells {
-              values {
-                categorical_measure_field {
-                  field_id = "dd-unused-total-value"
-                  column {
-                    data_set_identifier = "messages"
-                    column_name         = "Username"
-                  }
-                  aggregation_function = "DISTINCT_COUNT"
-                }
-              }
-            }
-          }
-        }
-      }
-
-      # KPI: Unused Licenses (Professional)
-      visuals {
-        kpi_visual {
-          visual_id = "dd-kpi-unused-pro"
-          title {
-            format_text {
-              rich_text = local.dd_kpi_title.unused_pro
-            }
-          }
-          subtitle {
-            format_text {
-              rich_text = local.dd_kpi_subtitle.unused_pro
-            }
-          }
-          chart_configuration {
-            field_wells {
-              values {
-                categorical_measure_field {
-                  field_id = "dd-unused-pro-value"
-                  column {
-                    data_set_identifier = "messages"
-                    column_name         = "Username"
-                  }
-                  aggregation_function = "DISTINCT_COUNT"
-                }
-              }
-            }
-          }
-        }
-      }
-
-      # KPI: Unused Licenses (Enterprise)
-      visuals {
-        kpi_visual {
-          visual_id = "dd-kpi-unused-enterprise"
-          title {
-            format_text {
-              rich_text = local.dd_kpi_title.unused_enterprise
-            }
-          }
-          subtitle {
-            format_text {
-              rich_text = local.dd_kpi_subtitle.unused_enterprise
-            }
-          }
-          chart_configuration {
-            field_wells {
-              values {
-                categorical_measure_field {
-                  field_id = "dd-unused-enterprise-value"
-                  column {
-                    data_set_identifier = "messages"
-                    column_name         = "Username"
-                  }
-                  aggregation_function = "DISTINCT_COUNT"
-                }
-              }
-            }
-          }
-        }
-      }
-
       # Table: Top 10 Agent Hours by User
       visuals {
         table_visual {
@@ -4108,9 +4180,1360 @@ resource "aws_quicksight_analysis" "quicksuite" {
           }
         }
       }
+
+      # Bar: Usage Hours by Reporting Service & License Type
+      visuals {
+        bar_chart_visual {
+          visual_id = "dd-bar-hours-service-license"
+          title {
+            format_text {
+              rich_text = local.dd_chart_title.hours_by_service_license
+            }
+          }
+          subtitle {
+            format_text {
+              rich_text = local.dd_chart_subtitle.hours_by_service_license
+            }
+          }
+          chart_configuration {
+            field_wells {
+              bar_chart_aggregated_field_wells {
+                category {
+                  categorical_dimension_field {
+                    field_id = "dd-bhsl-service"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "Reporting Service"
+                    }
+                  }
+                }
+                values {
+                  numerical_measure_field {
+                    field_id = "dd-bhsl-hours"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "Usage Hours"
+                    }
+                    aggregation_function {
+                      simple_numerical_aggregation = "SUM"
+                    }
+                    format_configuration {
+                      numeric_format_configuration {
+                        number_display_format_configuration {
+                          decimal_places_configuration {
+                            decimal_places = 1
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+                colors {
+                  categorical_dimension_field {
+                    field_id = "dd-bhsl-license"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "License Type"
+                    }
+                  }
+                }
+              }
+            }
+            sort_configuration {
+              category_sort {
+                field_sort {
+                  field_id  = "dd-bhsl-hours"
+                  direction = "DESC"
+                }
+              }
+            }
+            orientation = "VERTICAL"
+          }
+        }
+      }
+
+      # Pivot: Hours — Service x License
+      visuals {
+        pivot_table_visual {
+          visual_id = "dd-pivot-hours-service-license"
+          title {
+            format_text {
+              rich_text = local.dd_chart_title.hours_pivot
+            }
+          }
+          subtitle {
+            format_text {
+              rich_text = local.dd_chart_subtitle.hours_pivot
+            }
+          }
+          chart_configuration {
+            field_wells {
+              pivot_table_aggregated_field_wells {
+                rows {
+                  categorical_dimension_field {
+                    field_id = "dd-phsl-service"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "Reporting Service"
+                    }
+                  }
+                }
+                columns {
+                  categorical_dimension_field {
+                    field_id = "dd-phsl-license"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "License Type"
+                    }
+                  }
+                }
+                values {
+                  numerical_measure_field {
+                    field_id = "dd-phsl-hours"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "Usage Hours"
+                    }
+                    aggregation_function {
+                      simple_numerical_aggregation = "SUM"
+                    }
+                    format_configuration {
+                      numeric_format_configuration {
+                        number_display_format_configuration {
+                          decimal_places_configuration {
+                            decimal_places = 1
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            sort_configuration {
+              field_sort_options {
+                field_id = "dd-phsl-service"
+                sort_by {
+                  column {
+                    direction = "DESC"
+                    sort_by {
+                      data_set_identifier = "messages"
+                      column_name         = "Usage Hours"
+                    }
+                    aggregation_function {
+                      numerical_aggregation_function {
+                        simple_numerical_aggregation = "SUM"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            total_options {
+              row_total_options {
+                totals_visibility = "VISIBLE"
+              }
+              column_total_options {
+                totals_visibility = "VISIBLE"
+              }
+            }
+          }
+        }
+      }
+
+      # Line: Usage Hours Week-over-Week by License Type
+      visuals {
+        line_chart_visual {
+          visual_id = "dd-line-hours-wow"
+          title {
+            format_text {
+              rich_text = local.dd_chart_title.hours_wow
+            }
+          }
+          subtitle {
+            format_text {
+              rich_text = local.dd_chart_subtitle.hours_wow
+            }
+          }
+          chart_configuration {
+            field_wells {
+              line_chart_aggregated_field_wells {
+                category {
+                  date_dimension_field {
+                    field_id = "dd-lhw-week"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "Timestamp"
+                    }
+                    date_granularity = "WEEK"
+                  }
+                }
+                values {
+                  numerical_measure_field {
+                    field_id = "dd-lhw-hours"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "Usage Hours"
+                    }
+                    aggregation_function {
+                      simple_numerical_aggregation = "SUM"
+                    }
+                  }
+                }
+                colors {
+                  categorical_dimension_field {
+                    field_id = "dd-lhw-license"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "License Type"
+                    }
+                  }
+                }
+              }
+            }
+            sort_configuration {
+              category_sort {
+                field_sort {
+                  field_id  = "dd-lhw-week"
+                  direction = "ASC"
+                }
+              }
+            }
+            type = "LINE"
+          }
+        }
+      }
+
+      # Line: Usage Hours Month-over-Month by License Type
+      visuals {
+        line_chart_visual {
+          visual_id = "dd-line-hours-mom"
+          title {
+            format_text {
+              rich_text = local.dd_chart_title.hours_mom
+            }
+          }
+          subtitle {
+            format_text {
+              rich_text = local.dd_chart_subtitle.hours_mom
+            }
+          }
+          chart_configuration {
+            field_wells {
+              line_chart_aggregated_field_wells {
+                category {
+                  date_dimension_field {
+                    field_id = "dd-lhm-month"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "Timestamp"
+                    }
+                    date_granularity = "MONTH"
+                  }
+                }
+                values {
+                  numerical_measure_field {
+                    field_id = "dd-lhm-hours"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "Usage Hours"
+                    }
+                    aggregation_function {
+                      simple_numerical_aggregation = "SUM"
+                    }
+                  }
+                }
+                colors {
+                  categorical_dimension_field {
+                    field_id = "dd-lhm-license"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "License Type"
+                    }
+                  }
+                }
+              }
+            }
+            sort_configuration {
+              category_sort {
+                field_sort {
+                  field_id  = "dd-lhm-month"
+                  direction = "ASC"
+                }
+              }
+            }
+            type = "LINE"
+          }
+        }
+      }
     }
 
-    # ==================== Sheet 3: Asset Inventory (conditional) ====================
+    # ==================== Sheet 3: Users ====================
+
+    sheets {
+      sheet_id = "users"
+      name     = "Users"
+
+      sheet_control_layouts {
+        configuration {
+          grid_layout {
+            elements {
+              element_type = "FILTER_CONTROL"
+              element_id   = "users-name-control"
+              column_span  = 6
+              row_span     = 1
+            }
+            elements {
+              element_type = "FILTER_CONTROL"
+              element_id   = "users-email-control"
+              column_span  = 6
+              row_span     = 1
+            }
+            elements {
+              element_type = "FILTER_CONTROL"
+              element_id   = "users-country-control"
+              column_span  = 6
+              row_span     = 1
+            }
+            elements {
+              element_type = "FILTER_CONTROL"
+              element_id   = "users-license-control"
+              column_span  = 6
+              row_span     = 1
+            }
+            elements {
+              element_type = "FILTER_CONTROL"
+              element_id   = "users-userid-control"
+              column_span  = 6
+              row_span     = 1
+            }
+            elements {
+              element_type = "FILTER_CONTROL"
+              element_id   = "users-empnum-control"
+              column_span  = 6
+              row_span     = 1
+            }
+            elements {
+              element_type = "FILTER_CONTROL"
+              element_id   = "users-days-chat-control"
+              column_span  = 4
+              row_span     = 1
+            }
+            elements {
+              element_type = "FILTER_CONTROL"
+              element_id   = "users-days-agent-control"
+              column_span  = 4
+              row_span     = 1
+            }
+            elements {
+              element_type = "FILTER_CONTROL"
+              element_id   = "users-days-overall-control"
+              column_span  = 4
+              row_span     = 1
+            }
+          }
+        }
+      }
+
+      filter_controls {
+        dropdown {
+          filter_control_id = "users-name-control"
+          title             = "Name"
+          source_filter_id  = "users-name-filter"
+          type              = "MULTI_SELECT"
+        }
+      }
+      filter_controls {
+        dropdown {
+          filter_control_id = "users-email-control"
+          title             = "Email"
+          source_filter_id  = "users-email-filter"
+          type              = "MULTI_SELECT"
+        }
+      }
+      filter_controls {
+        dropdown {
+          filter_control_id = "users-country-control"
+          title             = "Country"
+          source_filter_id  = "users-country-filter"
+          type              = "MULTI_SELECT"
+        }
+      }
+      filter_controls {
+        dropdown {
+          filter_control_id = "users-license-control"
+          title             = "License Type"
+          source_filter_id  = "users-license-filter"
+          type              = "MULTI_SELECT"
+        }
+      }
+      filter_controls {
+        dropdown {
+          filter_control_id = "users-userid-control"
+          title             = "User ID"
+          source_filter_id  = "users-userid-filter"
+          type              = "MULTI_SELECT"
+        }
+      }
+      filter_controls {
+        dropdown {
+          filter_control_id = "users-empnum-control"
+          title             = "Employee Number"
+          source_filter_id  = "users-empnum-filter"
+          type              = "MULTI_SELECT"
+        }
+      }
+      filter_controls {
+        slider {
+          filter_control_id = "users-days-chat-control"
+          title             = "Days Since Last Chat (≥)"
+          source_filter_id  = "users-days-chat-filter"
+          type              = "SINGLE_POINT"
+          maximum_value     = 9999
+          minimum_value     = 0
+          step_size         = 1
+        }
+      }
+      filter_controls {
+        slider {
+          filter_control_id = "users-days-agent-control"
+          title             = "Days Since Last Agent Use (≥)"
+          source_filter_id  = "users-days-agent-filter"
+          type              = "SINGLE_POINT"
+          maximum_value     = 9999
+          minimum_value     = 0
+          step_size         = 1
+        }
+      }
+      filter_controls {
+        slider {
+          filter_control_id = "users-days-overall-control"
+          title             = "Days Since Last Use (≥)"
+          source_filter_id  = "users-days-overall-filter"
+          type              = "SINGLE_POINT"
+          maximum_value     = 9999
+          minimum_value     = 0
+          step_size         = 1
+        }
+      }
+
+      layouts {
+        configuration {
+          grid_layout {
+            # Row 0-7: 3 KPIs
+            elements {
+              element_type = "VISUAL"
+              element_id   = "users-total-kpi"
+              column_index = 0
+              row_index    = 0
+              column_span  = 12
+              row_span     = 8
+            }
+            elements {
+              element_type = "VISUAL"
+              element_id   = "users-pro-kpi"
+              column_index = 12
+              row_index    = 0
+              column_span  = 12
+              row_span     = 8
+            }
+            elements {
+              element_type = "VISUAL"
+              element_id   = "users-ent-kpi"
+              column_index = 24
+              row_index    = 0
+              column_span  = 12
+              row_span     = 8
+            }
+            # Row 8-27: User table
+            elements {
+              element_type = "VISUAL"
+              element_id   = "users-table"
+              column_index = 0
+              row_index    = 8
+              column_span  = 36
+              row_span     = 20
+            }
+          }
+        }
+      }
+
+      # KPI 1: Total Users
+      visuals {
+        kpi_visual {
+          visual_id = "users-total-kpi"
+          title {
+            format_text {
+              rich_text = local.users_title.total_users
+            }
+          }
+          subtitle {
+            format_text {
+              rich_text = local.users_subtitle.total_users
+            }
+          }
+          chart_configuration {
+            field_wells {
+              values {
+                categorical_measure_field {
+                  field_id = "users-total-count"
+                  column {
+                    data_set_identifier = "users"
+                    column_name         = "User ID"
+                  }
+                  aggregation_function = "DISTINCT_COUNT"
+                }
+              }
+            }
+          }
+        }
+      }
+
+      # KPI 2: Professional Users
+      visuals {
+        kpi_visual {
+          visual_id = "users-pro-kpi"
+          title {
+            format_text {
+              rich_text = local.users_title.pro_users
+            }
+          }
+          subtitle {
+            format_text {
+              rich_text = local.users_subtitle.pro_users
+            }
+          }
+          chart_configuration {
+            field_wells {
+              values {
+                categorical_measure_field {
+                  field_id = "users-pro-count"
+                  column {
+                    data_set_identifier = "users"
+                    column_name         = "User ID"
+                  }
+                  aggregation_function = "DISTINCT_COUNT"
+                }
+              }
+            }
+          }
+        }
+      }
+
+      # KPI 3: Enterprise Users
+      visuals {
+        kpi_visual {
+          visual_id = "users-ent-kpi"
+          title {
+            format_text {
+              rich_text = local.users_title.ent_users
+            }
+          }
+          subtitle {
+            format_text {
+              rich_text = local.users_subtitle.ent_users
+            }
+          }
+          chart_configuration {
+            field_wells {
+              values {
+                categorical_measure_field {
+                  field_id = "users-ent-count"
+                  column {
+                    data_set_identifier = "users"
+                    column_name         = "User ID"
+                  }
+                  aggregation_function = "DISTINCT_COUNT"
+                }
+              }
+            }
+          }
+        }
+      }
+
+      # User Directory table
+      visuals {
+        table_visual {
+          visual_id = "users-table"
+          title {
+            format_text {
+              rich_text = local.users_title.user_table
+            }
+          }
+          subtitle {
+            format_text {
+              rich_text = local.users_subtitle.user_table
+            }
+          }
+          chart_configuration {
+            field_wells {
+              table_aggregated_field_wells {
+                group_by {
+                  categorical_dimension_field {
+                    field_id = "users-tbl-userid"
+                    column {
+                      data_set_identifier = "users"
+                      column_name         = "User ID"
+                    }
+                  }
+                }
+                group_by {
+                  categorical_dimension_field {
+                    field_id = "users-tbl-empnum"
+                    column {
+                      data_set_identifier = "users"
+                      column_name         = "Employee Number"
+                    }
+                  }
+                }
+                group_by {
+                  categorical_dimension_field {
+                    field_id = "users-tbl-name"
+                    column {
+                      data_set_identifier = "users"
+                      column_name         = "Name"
+                    }
+                  }
+                }
+                group_by {
+                  categorical_dimension_field {
+                    field_id = "users-tbl-email"
+                    column {
+                      data_set_identifier = "users"
+                      column_name         = "Email"
+                    }
+                  }
+                }
+                group_by {
+                  categorical_dimension_field {
+                    field_id = "users-tbl-title"
+                    column {
+                      data_set_identifier = "users"
+                      column_name         = "Job Title"
+                    }
+                  }
+                }
+                group_by {
+                  categorical_dimension_field {
+                    field_id = "users-tbl-dept"
+                    column {
+                      data_set_identifier = "users"
+                      column_name         = "Department"
+                    }
+                  }
+                }
+                group_by {
+                  categorical_dimension_field {
+                    field_id = "users-tbl-country"
+                    column {
+                      data_set_identifier = "users"
+                      column_name         = "Country"
+                    }
+                  }
+                }
+                group_by {
+                  categorical_dimension_field {
+                    field_id = "users-tbl-license"
+                    column {
+                      data_set_identifier = "users"
+                      column_name         = "License Type"
+                    }
+                  }
+                }
+                group_by {
+                  categorical_dimension_field {
+                    field_id = "users-tbl-role"
+                    column {
+                      data_set_identifier = "users"
+                      column_name         = "QuickSight Role"
+                    }
+                  }
+                }
+                group_by {
+                  numerical_dimension_field {
+                    field_id = "users-tbl-days-chat"
+                    column {
+                      data_set_identifier = "users"
+                      column_name         = "Days Since Last Chat"
+                    }
+                  }
+                }
+                group_by {
+                  numerical_dimension_field {
+                    field_id = "users-tbl-days-agent"
+                    column {
+                      data_set_identifier = "users"
+                      column_name         = "Days Since Last Agent Use"
+                    }
+                  }
+                }
+                group_by {
+                  numerical_dimension_field {
+                    field_id = "users-tbl-days-overall"
+                    column {
+                      data_set_identifier = "users"
+                      column_name         = "Days Since Last Use"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    # ==================== Sheet 4: Usage Insights ====================
+
+    sheets {
+      sheet_id = "categorization"
+      name     = "Usage Insights"
+
+      sheet_control_layouts {
+        configuration {
+          grid_layout {
+            elements {
+              element_type = "FILTER_CONTROL"
+              element_id   = "cat-date-picker"
+              column_span  = 4
+              row_span     = 1
+            }
+          }
+        }
+      }
+
+      filter_controls {
+        relative_date_time {
+          filter_control_id = "cat-date-picker"
+          title             = "Date Range"
+          source_filter_id  = "cat-date-filter"
+        }
+      }
+
+      layouts {
+        configuration {
+          grid_layout {
+            # Row 0-11: Category Distribution (left) | Intent Distribution (right)
+            elements {
+              element_type = "VISUAL"
+              element_id   = "cat-category-dist"
+              column_index = 0
+              row_index    = 0
+              column_span  = 18
+              row_span     = 12
+            }
+            elements {
+              element_type = "VISUAL"
+              element_id   = "cat-intent-dist"
+              column_index = 18
+              row_index    = 0
+              column_span  = 18
+              row_span     = 12
+            }
+            # Row 12-23: Category x Intent Heatmap (left) | Category Trend (right)
+            elements {
+              element_type = "VISUAL"
+              element_id   = "cat-heatmap"
+              column_index = 0
+              row_index    = 12
+              column_span  = 18
+              row_span     = 12
+            }
+            elements {
+              element_type = "VISUAL"
+              element_id   = "cat-trend"
+              column_index = 18
+              row_index    = 12
+              column_span  = 18
+              row_span     = 12
+            }
+            # Row 24-35: Customer Info Pie (left) | Categories by Dept (right)
+            elements {
+              element_type = "VISUAL"
+              element_id   = "cat-customer-info"
+              column_index = 0
+              row_index    = 24
+              column_span  = 18
+              row_span     = 12
+            }
+            elements {
+              element_type = "VISUAL"
+              element_id   = "cat-dept-bar"
+              column_index = 18
+              row_index    = 24
+              column_span  = 18
+              row_span     = 12
+            }
+            # Row 36-49: Usage per User (wide) | Idle Users
+            elements {
+              element_type = "VISUAL"
+              element_id   = "cat-usage-per-user"
+              column_index = 0
+              row_index    = 36
+              column_span  = 24
+              row_span     = 14
+            }
+            elements {
+              element_type = "VISUAL"
+              element_id   = "cat-idle-users"
+              column_index = 24
+              row_index    = 36
+              column_span  = 12
+              row_span     = 14
+            }
+          }
+        }
+      }
+
+      # Visual 1 — Prompt Category Distribution (horizontal bar)
+      visuals {
+        bar_chart_visual {
+          visual_id = "cat-category-dist"
+          title {
+            format_text {
+              rich_text = local.cat_title.category_distribution
+            }
+          }
+          subtitle {
+            format_text {
+              rich_text = local.cat_subtitle.category_distribution
+            }
+          }
+          chart_configuration {
+            field_wells {
+              bar_chart_aggregated_field_wells {
+                category {
+                  categorical_dimension_field {
+                    field_id = "cat-cat-dim"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "Prompt Category"
+                    }
+                  }
+                }
+                values {
+                  numerical_measure_field {
+                    field_id = "cat-cat-val"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "Message Count"
+                    }
+                    aggregation_function {
+                      simple_numerical_aggregation = "SUM"
+                    }
+                  }
+                }
+              }
+            }
+            orientation = "HORIZONTAL"
+            sort_configuration {
+              category_sort {
+                field_sort {
+                  field_id  = "cat-cat-val"
+                  direction = "DESC"
+                }
+              }
+              category_items_limit {
+                items_limit      = 13
+                other_categories = "INCLUDE"
+              }
+              color_items_limit {
+                items_limit      = 13
+                other_categories = "INCLUDE"
+              }
+              small_multiples_limit_configuration {
+                items_limit      = 13
+                other_categories = "INCLUDE"
+              }
+            }
+          }
+        }
+      }
+
+      # Visual 2 — Action Intent Distribution (horizontal bar)
+      visuals {
+        bar_chart_visual {
+          visual_id = "cat-intent-dist"
+          title {
+            format_text {
+              rich_text = local.cat_title.intent_distribution
+            }
+          }
+          subtitle {
+            format_text {
+              rich_text = local.cat_subtitle.intent_distribution
+            }
+          }
+          chart_configuration {
+            field_wells {
+              bar_chart_aggregated_field_wells {
+                category {
+                  categorical_dimension_field {
+                    field_id = "cat-int-dim"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "Action Intent"
+                    }
+                  }
+                }
+                values {
+                  numerical_measure_field {
+                    field_id = "cat-int-val"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "Message Count"
+                    }
+                    aggregation_function {
+                      simple_numerical_aggregation = "SUM"
+                    }
+                  }
+                }
+              }
+            }
+            orientation = "HORIZONTAL"
+            sort_configuration {
+              category_sort {
+                field_sort {
+                  field_id  = "cat-int-val"
+                  direction = "DESC"
+                }
+              }
+              category_items_limit {
+                items_limit      = 17
+                other_categories = "INCLUDE"
+              }
+              color_items_limit {
+                items_limit      = 17
+                other_categories = "INCLUDE"
+              }
+              small_multiples_limit_configuration {
+                items_limit      = 17
+                other_categories = "INCLUDE"
+              }
+            }
+          }
+        }
+      }
+
+      # Visual 3 — Category x Intent Heatmap
+      visuals {
+        heat_map_visual {
+          visual_id = "cat-heatmap"
+          title {
+            format_text {
+              rich_text = local.cat_title.category_intent_heat
+            }
+          }
+          subtitle {
+            format_text {
+              rich_text = local.cat_subtitle.category_intent_heat
+            }
+          }
+          chart_configuration {
+            field_wells {
+              heat_map_aggregated_field_wells {
+                rows {
+                  categorical_dimension_field {
+                    field_id = "cat-heat-row"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "Prompt Category"
+                    }
+                  }
+                }
+                columns {
+                  categorical_dimension_field {
+                    field_id = "cat-heat-col"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "Action Intent"
+                    }
+                  }
+                }
+                values {
+                  numerical_measure_field {
+                    field_id = "cat-heat-val"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "Message Count"
+                    }
+                    aggregation_function {
+                      simple_numerical_aggregation = "SUM"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      # Visual 4 — Category Trend Over Time (stacked area line chart)
+      visuals {
+        line_chart_visual {
+          visual_id = "cat-trend"
+          title {
+            format_text {
+              rich_text = local.cat_title.category_trend
+            }
+          }
+          subtitle {
+            format_text {
+              rich_text = local.cat_subtitle.category_trend
+            }
+          }
+          chart_configuration {
+            field_wells {
+              line_chart_aggregated_field_wells {
+                category {
+                  date_dimension_field {
+                    field_id = "cat-trend-date"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "Timestamp"
+                    }
+                    date_granularity = "WEEK"
+                  }
+                }
+                values {
+                  numerical_measure_field {
+                    field_id = "cat-trend-val"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "Message Count"
+                    }
+                    aggregation_function {
+                      simple_numerical_aggregation = "SUM"
+                    }
+                  }
+                }
+                colors {
+                  categorical_dimension_field {
+                    field_id = "cat-trend-color"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "Prompt Category"
+                    }
+                  }
+                }
+              }
+            }
+            sort_configuration {
+              category_sort {
+                field_sort {
+                  field_id  = "cat-trend-date"
+                  direction = "ASC"
+                }
+              }
+            }
+          }
+        }
+      }
+
+      # Visual 5 — Contains Customer Info (pie chart)
+      visuals {
+        pie_chart_visual {
+          visual_id = "cat-customer-info"
+          title {
+            format_text {
+              rich_text = local.cat_title.customer_info_pie
+            }
+          }
+          subtitle {
+            format_text {
+              rich_text = local.cat_subtitle.customer_info_pie
+            }
+          }
+          chart_configuration {
+            field_wells {
+              pie_chart_aggregated_field_wells {
+                category {
+                  categorical_dimension_field {
+                    field_id = "cat-pie-cat"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "Contains Customer Info"
+                    }
+                  }
+                }
+                values {
+                  numerical_measure_field {
+                    field_id = "cat-pie-val"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "Message Count"
+                    }
+                    aggregation_function {
+                      simple_numerical_aggregation = "SUM"
+                    }
+                  }
+                }
+              }
+            }
+            donut_options {
+              arc_options {
+                arc_thickness = "WHOLE"
+              }
+            }
+          }
+        }
+      }
+
+      # Visual 6 — Top Categories by Department (stacked horizontal bar)
+      visuals {
+        bar_chart_visual {
+          visual_id = "cat-dept-bar"
+          title {
+            format_text {
+              rich_text = local.cat_title.category_by_dept
+            }
+          }
+          subtitle {
+            format_text {
+              rich_text = local.cat_subtitle.category_by_dept
+            }
+          }
+          chart_configuration {
+            field_wells {
+              bar_chart_aggregated_field_wells {
+                category {
+                  categorical_dimension_field {
+                    field_id = "cat-dept-dim"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "Department"
+                    }
+                  }
+                }
+                values {
+                  numerical_measure_field {
+                    field_id = "cat-dept-val"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "Message Count"
+                    }
+                    aggregation_function {
+                      simple_numerical_aggregation = "SUM"
+                    }
+                  }
+                }
+                colors {
+                  categorical_dimension_field {
+                    field_id = "cat-dept-color"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "Prompt Category"
+                    }
+                  }
+                }
+              }
+            }
+            orientation = "HORIZONTAL"
+            sort_configuration {
+              category_sort {
+                field_sort {
+                  field_id  = "cat-dept-val"
+                  direction = "DESC"
+                }
+              }
+              category_items_limit {
+                items_limit      = 10
+                other_categories = "INCLUDE"
+              }
+              color_items_limit {
+                items_limit      = 6
+                other_categories = "INCLUDE"
+              }
+              small_multiples_limit_configuration {
+                items_limit      = 10
+                other_categories = "INCLUDE"
+              }
+            }
+          }
+        }
+      }
+      # Usage per User (table — replaces top-by-messages + top-by-conversations)
+      visuals {
+        table_visual {
+          visual_id = "cat-usage-per-user"
+          title {
+            format_text {
+              rich_text = local.cat_title.usage_per_user
+            }
+          }
+          subtitle {
+            format_text {
+              rich_text = local.cat_subtitle.usage_per_user
+            }
+          }
+          chart_configuration {
+            field_wells {
+              table_aggregated_field_wells {
+                group_by {
+                  categorical_dimension_field {
+                    field_id = "cat-upu-name"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "Name"
+                    }
+                  }
+                }
+                group_by {
+                  categorical_dimension_field {
+                    field_id = "cat-upu-email"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "Email"
+                    }
+                  }
+                }
+                group_by {
+                  categorical_dimension_field {
+                    field_id = "cat-upu-license"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "License Type"
+                    }
+                  }
+                }
+                group_by {
+                  numerical_dimension_field {
+                    field_id = "cat-upu-research-allot"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "Monthly Research Allotment"
+                    }
+                  }
+                }
+                group_by {
+                  numerical_dimension_field {
+                    field_id = "cat-upu-agent-allot"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "Monthly Allotment"
+                    }
+                  }
+                }
+                values {
+                  numerical_measure_field {
+                    field_id = "cat-upu-messages"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "Message Count"
+                    }
+                    aggregation_function {
+                      simple_numerical_aggregation = "SUM"
+                    }
+                  }
+                }
+                values {
+                  categorical_measure_field {
+                    field_id = "cat-upu-convs"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "Conversation"
+                    }
+                    aggregation_function = "DISTINCT_COUNT"
+                  }
+                }
+                values {
+                  numerical_measure_field {
+                    field_id = "cat-upu-research-used"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "Research Hours Used"
+                    }
+                    aggregation_function {
+                      simple_numerical_aggregation = "SUM"
+                    }
+                  }
+                }
+                values {
+                  numerical_measure_field {
+                    field_id = "cat-upu-agent-used"
+                    column {
+                      data_set_identifier = "messages"
+                      column_name         = "Agent Hours Used"
+                    }
+                    aggregation_function {
+                      simple_numerical_aggregation = "SUM"
+                    }
+                  }
+                }
+              }
+            }
+            sort_configuration {
+              row_sort {
+                field_sort {
+                  field_id  = "cat-upu-messages"
+                  direction = "DESC"
+                }
+              }
+            }
+          }
+        }
+      }
+
+      # Idle Users (table — from idle-users dataset)
+      visuals {
+        table_visual {
+          visual_id = "cat-idle-users"
+          title {
+            format_text {
+              rich_text = local.cat_title.idle_users
+            }
+          }
+          subtitle {
+            format_text {
+              rich_text = local.cat_subtitle.idle_users
+            }
+          }
+          chart_configuration {
+            field_wells {
+              table_aggregated_field_wells {
+                group_by {
+                  categorical_dimension_field {
+                    field_id = "cat-idle-name"
+                    column {
+                      data_set_identifier = "idle-users"
+                      column_name         = "Name"
+                    }
+                  }
+                }
+                group_by {
+                  categorical_dimension_field {
+                    field_id = "cat-idle-email"
+                    column {
+                      data_set_identifier = "idle-users"
+                      column_name         = "Email"
+                    }
+                  }
+                }
+                group_by {
+                  categorical_dimension_field {
+                    field_id = "cat-idle-dept"
+                    column {
+                      data_set_identifier = "idle-users"
+                      column_name         = "Department"
+                    }
+                  }
+                }
+              }
+            }
+            sort_configuration {
+              row_sort {
+                field_sort {
+                  field_id  = "cat-idle-name"
+                  direction = "ASC"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    # ==================== Sheet 5: Asset Inventory (conditional) ====================
 
     dynamic "sheets" {
       for_each = local.cloudtrail_enabled ? [1] : []
@@ -5515,1088 +6938,7 @@ resource "aws_quicksight_analysis" "quicksuite" {
       }
     }
 
-    # ==================== Sheet 4: Categorization ====================
-
-    sheets {
-      sheet_id = "categorization"
-      name     = "Usage Insights"
-
-      sheet_control_layouts {
-        configuration {
-          grid_layout {
-            elements {
-              element_type = "FILTER_CONTROL"
-              element_id   = "cat-date-picker"
-              column_span  = 4
-              row_span     = 1
-            }
-          }
-        }
-      }
-
-      filter_controls {
-        relative_date_time {
-          filter_control_id = "cat-date-picker"
-          title             = "Date Range"
-          source_filter_id  = "cat-date-filter"
-        }
-      }
-
-      layouts {
-        configuration {
-          grid_layout {
-            # Row 0-11: Category Distribution (left) | Intent Distribution (right)
-            elements {
-              element_type = "VISUAL"
-              element_id   = "cat-category-dist"
-              column_index = 0
-              row_index    = 0
-              column_span  = 18
-              row_span     = 12
-            }
-            elements {
-              element_type = "VISUAL"
-              element_id   = "cat-intent-dist"
-              column_index = 18
-              row_index    = 0
-              column_span  = 18
-              row_span     = 12
-            }
-            # Row 12-23: Category x Intent Heatmap (left) | Category Trend (right)
-            elements {
-              element_type = "VISUAL"
-              element_id   = "cat-heatmap"
-              column_index = 0
-              row_index    = 12
-              column_span  = 18
-              row_span     = 12
-            }
-            elements {
-              element_type = "VISUAL"
-              element_id   = "cat-trend"
-              column_index = 18
-              row_index    = 12
-              column_span  = 18
-              row_span     = 12
-            }
-            # Row 24-35: Customer Info Pie (left) | Categories by Dept (right)
-            elements {
-              element_type = "VISUAL"
-              element_id   = "cat-customer-info"
-              column_index = 0
-              row_index    = 24
-              column_span  = 18
-              row_span     = 12
-            }
-            elements {
-              element_type = "VISUAL"
-              element_id   = "cat-dept-bar"
-              column_index = 18
-              row_index    = 24
-              column_span  = 18
-              row_span     = 12
-            }
-            # Row 36-49: Top Users by Messages | Top Users by Conversations | Idle Users
-            elements {
-              element_type = "VISUAL"
-              element_id   = "cat-top-by-messages"
-              column_index = 0
-              row_index    = 36
-              column_span  = 12
-              row_span     = 14
-            }
-            elements {
-              element_type = "VISUAL"
-              element_id   = "cat-top-by-conversations"
-              column_index = 12
-              row_index    = 36
-              column_span  = 12
-              row_span     = 14
-            }
-            elements {
-              element_type = "VISUAL"
-              element_id   = "cat-idle-users"
-              column_index = 24
-              row_index    = 36
-              column_span  = 12
-              row_span     = 14
-            }
-          }
-        }
-      }
-
-      # Visual 1 — Prompt Category Distribution (horizontal bar)
-      visuals {
-        bar_chart_visual {
-          visual_id = "cat-category-dist"
-          title {
-            format_text {
-              rich_text = local.cat_title.category_distribution
-            }
-          }
-          subtitle {
-            format_text {
-              rich_text = local.cat_subtitle.category_distribution
-            }
-          }
-          chart_configuration {
-            field_wells {
-              bar_chart_aggregated_field_wells {
-                category {
-                  categorical_dimension_field {
-                    field_id = "cat-cat-dim"
-                    column {
-                      data_set_identifier = "messages"
-                      column_name         = "Prompt Category"
-                    }
-                  }
-                }
-                values {
-                  numerical_measure_field {
-                    field_id = "cat-cat-val"
-                    column {
-                      data_set_identifier = "messages"
-                      column_name         = "Message Count"
-                    }
-                    aggregation_function {
-                      simple_numerical_aggregation = "SUM"
-                    }
-                  }
-                }
-              }
-            }
-            orientation = "HORIZONTAL"
-            sort_configuration {
-              category_sort {
-                field_sort {
-                  field_id  = "cat-cat-val"
-                  direction = "DESC"
-                }
-              }
-              category_items_limit {
-                items_limit      = 13
-                other_categories = "INCLUDE"
-              }
-              color_items_limit {
-                items_limit      = 13
-                other_categories = "INCLUDE"
-              }
-              small_multiples_limit_configuration {
-                items_limit      = 13
-                other_categories = "INCLUDE"
-              }
-            }
-          }
-        }
-      }
-
-      # Visual 2 — Action Intent Distribution (horizontal bar)
-      visuals {
-        bar_chart_visual {
-          visual_id = "cat-intent-dist"
-          title {
-            format_text {
-              rich_text = local.cat_title.intent_distribution
-            }
-          }
-          subtitle {
-            format_text {
-              rich_text = local.cat_subtitle.intent_distribution
-            }
-          }
-          chart_configuration {
-            field_wells {
-              bar_chart_aggregated_field_wells {
-                category {
-                  categorical_dimension_field {
-                    field_id = "cat-int-dim"
-                    column {
-                      data_set_identifier = "messages"
-                      column_name         = "Action Intent"
-                    }
-                  }
-                }
-                values {
-                  numerical_measure_field {
-                    field_id = "cat-int-val"
-                    column {
-                      data_set_identifier = "messages"
-                      column_name         = "Message Count"
-                    }
-                    aggregation_function {
-                      simple_numerical_aggregation = "SUM"
-                    }
-                  }
-                }
-              }
-            }
-            orientation = "HORIZONTAL"
-            sort_configuration {
-              category_sort {
-                field_sort {
-                  field_id  = "cat-int-val"
-                  direction = "DESC"
-                }
-              }
-              category_items_limit {
-                items_limit      = 17
-                other_categories = "INCLUDE"
-              }
-              color_items_limit {
-                items_limit      = 17
-                other_categories = "INCLUDE"
-              }
-              small_multiples_limit_configuration {
-                items_limit      = 17
-                other_categories = "INCLUDE"
-              }
-            }
-          }
-        }
-      }
-
-      # Visual 3 — Category x Intent Heatmap
-      visuals {
-        heat_map_visual {
-          visual_id = "cat-heatmap"
-          title {
-            format_text {
-              rich_text = local.cat_title.category_intent_heat
-            }
-          }
-          subtitle {
-            format_text {
-              rich_text = local.cat_subtitle.category_intent_heat
-            }
-          }
-          chart_configuration {
-            field_wells {
-              heat_map_aggregated_field_wells {
-                rows {
-                  categorical_dimension_field {
-                    field_id = "cat-heat-row"
-                    column {
-                      data_set_identifier = "messages"
-                      column_name         = "Prompt Category"
-                    }
-                  }
-                }
-                columns {
-                  categorical_dimension_field {
-                    field_id = "cat-heat-col"
-                    column {
-                      data_set_identifier = "messages"
-                      column_name         = "Action Intent"
-                    }
-                  }
-                }
-                values {
-                  numerical_measure_field {
-                    field_id = "cat-heat-val"
-                    column {
-                      data_set_identifier = "messages"
-                      column_name         = "Message Count"
-                    }
-                    aggregation_function {
-                      simple_numerical_aggregation = "SUM"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-
-      # Visual 4 — Category Trend Over Time (stacked area line chart)
-      visuals {
-        line_chart_visual {
-          visual_id = "cat-trend"
-          title {
-            format_text {
-              rich_text = local.cat_title.category_trend
-            }
-          }
-          subtitle {
-            format_text {
-              rich_text = local.cat_subtitle.category_trend
-            }
-          }
-          chart_configuration {
-            field_wells {
-              line_chart_aggregated_field_wells {
-                category {
-                  date_dimension_field {
-                    field_id = "cat-trend-date"
-                    column {
-                      data_set_identifier = "messages"
-                      column_name         = "Timestamp"
-                    }
-                    date_granularity = "WEEK"
-                  }
-                }
-                values {
-                  numerical_measure_field {
-                    field_id = "cat-trend-val"
-                    column {
-                      data_set_identifier = "messages"
-                      column_name         = "Message Count"
-                    }
-                    aggregation_function {
-                      simple_numerical_aggregation = "SUM"
-                    }
-                  }
-                }
-                colors {
-                  categorical_dimension_field {
-                    field_id = "cat-trend-color"
-                    column {
-                      data_set_identifier = "messages"
-                      column_name         = "Prompt Category"
-                    }
-                  }
-                }
-              }
-            }
-            sort_configuration {
-              category_sort {
-                field_sort {
-                  field_id  = "cat-trend-date"
-                  direction = "ASC"
-                }
-              }
-            }
-          }
-        }
-      }
-
-      # Visual 5 — Contains Customer Info (pie chart)
-      visuals {
-        pie_chart_visual {
-          visual_id = "cat-customer-info"
-          title {
-            format_text {
-              rich_text = local.cat_title.customer_info_pie
-            }
-          }
-          subtitle {
-            format_text {
-              rich_text = local.cat_subtitle.customer_info_pie
-            }
-          }
-          chart_configuration {
-            field_wells {
-              pie_chart_aggregated_field_wells {
-                category {
-                  categorical_dimension_field {
-                    field_id = "cat-pie-cat"
-                    column {
-                      data_set_identifier = "messages"
-                      column_name         = "Contains Customer Info"
-                    }
-                  }
-                }
-                values {
-                  numerical_measure_field {
-                    field_id = "cat-pie-val"
-                    column {
-                      data_set_identifier = "messages"
-                      column_name         = "Message Count"
-                    }
-                    aggregation_function {
-                      simple_numerical_aggregation = "SUM"
-                    }
-                  }
-                }
-              }
-            }
-            donut_options {
-              arc_options {
-                arc_thickness = "WHOLE"
-              }
-            }
-          }
-        }
-      }
-
-      # Visual 6 — Top Categories by Department (stacked horizontal bar)
-      visuals {
-        bar_chart_visual {
-          visual_id = "cat-dept-bar"
-          title {
-            format_text {
-              rich_text = local.cat_title.category_by_dept
-            }
-          }
-          subtitle {
-            format_text {
-              rich_text = local.cat_subtitle.category_by_dept
-            }
-          }
-          chart_configuration {
-            field_wells {
-              bar_chart_aggregated_field_wells {
-                category {
-                  categorical_dimension_field {
-                    field_id = "cat-dept-dim"
-                    column {
-                      data_set_identifier = "messages"
-                      column_name         = "Department"
-                    }
-                  }
-                }
-                values {
-                  numerical_measure_field {
-                    field_id = "cat-dept-val"
-                    column {
-                      data_set_identifier = "messages"
-                      column_name         = "Message Count"
-                    }
-                    aggregation_function {
-                      simple_numerical_aggregation = "SUM"
-                    }
-                  }
-                }
-                colors {
-                  categorical_dimension_field {
-                    field_id = "cat-dept-color"
-                    column {
-                      data_set_identifier = "messages"
-                      column_name         = "Prompt Category"
-                    }
-                  }
-                }
-              }
-            }
-            orientation = "HORIZONTAL"
-            sort_configuration {
-              category_sort {
-                field_sort {
-                  field_id  = "cat-dept-val"
-                  direction = "DESC"
-                }
-              }
-              category_items_limit {
-                items_limit      = 10
-                other_categories = "INCLUDE"
-              }
-              color_items_limit {
-                items_limit      = 6
-                other_categories = "INCLUDE"
-              }
-              small_multiples_limit_configuration {
-                items_limit      = 10
-                other_categories = "INCLUDE"
-              }
-            }
-          }
-        }
-      }
-      # Top Users by Messages (table)
-      visuals {
-        table_visual {
-          visual_id = "cat-top-by-messages"
-          title {
-            format_text {
-              rich_text = local.cat_title.top_by_messages
-            }
-          }
-          subtitle {
-            format_text {
-              rich_text = local.cat_subtitle.top_by_messages
-            }
-          }
-          chart_configuration {
-            field_wells {
-              table_aggregated_field_wells {
-                group_by {
-                  categorical_dimension_field {
-                    field_id = "cat-top-msg-name"
-                    column {
-                      data_set_identifier = "messages"
-                      column_name         = "Name"
-                    }
-                  }
-                }
-                group_by {
-                  categorical_dimension_field {
-                    field_id = "cat-top-msg-email"
-                    column {
-                      data_set_identifier = "messages"
-                      column_name         = "Email"
-                    }
-                  }
-                }
-                values {
-                  numerical_measure_field {
-                    field_id = "cat-top-msg-count"
-                    column {
-                      data_set_identifier = "messages"
-                      column_name         = "Message Count"
-                    }
-                    aggregation_function {
-                      simple_numerical_aggregation = "SUM"
-                    }
-                  }
-                }
-              }
-            }
-            sort_configuration {
-              row_sort {
-                field_sort {
-                  field_id  = "cat-top-msg-count"
-                  direction = "DESC"
-                }
-              }
-            }
-          }
-        }
-      }
-
-      # Top Users by Conversations (table)
-      visuals {
-        table_visual {
-          visual_id = "cat-top-by-conversations"
-          title {
-            format_text {
-              rich_text = local.cat_title.top_by_conversations
-            }
-          }
-          subtitle {
-            format_text {
-              rich_text = local.cat_subtitle.top_by_conversations
-            }
-          }
-          chart_configuration {
-            field_wells {
-              table_aggregated_field_wells {
-                group_by {
-                  categorical_dimension_field {
-                    field_id = "cat-top-conv-name"
-                    column {
-                      data_set_identifier = "messages"
-                      column_name         = "Name"
-                    }
-                  }
-                }
-                group_by {
-                  categorical_dimension_field {
-                    field_id = "cat-top-conv-email"
-                    column {
-                      data_set_identifier = "messages"
-                      column_name         = "Email"
-                    }
-                  }
-                }
-                values {
-                  categorical_measure_field {
-                    field_id = "cat-top-conv-count"
-                    column {
-                      data_set_identifier = "messages"
-                      column_name         = "Conversation"
-                    }
-                    aggregation_function = "DISTINCT_COUNT"
-                  }
-                }
-              }
-            }
-            sort_configuration {
-              row_sort {
-                field_sort {
-                  field_id  = "cat-top-conv-count"
-                  direction = "DESC"
-                }
-              }
-            }
-          }
-        }
-      }
-
-      # Idle Users (table — from idle-users dataset)
-      visuals {
-        table_visual {
-          visual_id = "cat-idle-users"
-          title {
-            format_text {
-              rich_text = local.cat_title.idle_users
-            }
-          }
-          subtitle {
-            format_text {
-              rich_text = local.cat_subtitle.idle_users
-            }
-          }
-          chart_configuration {
-            field_wells {
-              table_aggregated_field_wells {
-                group_by {
-                  categorical_dimension_field {
-                    field_id = "cat-idle-name"
-                    column {
-                      data_set_identifier = "idle-users"
-                      column_name         = "Name"
-                    }
-                  }
-                }
-                group_by {
-                  categorical_dimension_field {
-                    field_id = "cat-idle-email"
-                    column {
-                      data_set_identifier = "idle-users"
-                      column_name         = "Email"
-                    }
-                  }
-                }
-                group_by {
-                  categorical_dimension_field {
-                    field_id = "cat-idle-dept"
-                    column {
-                      data_set_identifier = "idle-users"
-                      column_name         = "Department"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-
-    # ==================== Sheet 6: Users ====================
-
-    sheets {
-      sheet_id = "users"
-      name     = "Users"
-
-      sheet_control_layouts {
-        configuration {
-          grid_layout {
-            elements {
-              element_type = "FILTER_CONTROL"
-              element_id   = "users-name-control"
-              column_span  = 6
-              row_span     = 1
-            }
-            elements {
-              element_type = "FILTER_CONTROL"
-              element_id   = "users-email-control"
-              column_span  = 6
-              row_span     = 1
-            }
-            elements {
-              element_type = "FILTER_CONTROL"
-              element_id   = "users-country-control"
-              column_span  = 6
-              row_span     = 1
-            }
-            elements {
-              element_type = "FILTER_CONTROL"
-              element_id   = "users-license-control"
-              column_span  = 6
-              row_span     = 1
-            }
-            elements {
-              element_type = "FILTER_CONTROL"
-              element_id   = "users-userid-control"
-              column_span  = 6
-              row_span     = 1
-            }
-            elements {
-              element_type = "FILTER_CONTROL"
-              element_id   = "users-empnum-control"
-              column_span  = 6
-              row_span     = 1
-            }
-            elements {
-              element_type = "FILTER_CONTROL"
-              element_id   = "users-days-chat-control"
-              column_span  = 4
-              row_span     = 1
-            }
-            elements {
-              element_type = "FILTER_CONTROL"
-              element_id   = "users-days-agent-control"
-              column_span  = 4
-              row_span     = 1
-            }
-            elements {
-              element_type = "FILTER_CONTROL"
-              element_id   = "users-days-overall-control"
-              column_span  = 4
-              row_span     = 1
-            }
-          }
-        }
-      }
-
-      filter_controls {
-        dropdown {
-          filter_control_id = "users-name-control"
-          title             = "Name"
-          source_filter_id  = "users-name-filter"
-          type              = "MULTI_SELECT"
-        }
-      }
-      filter_controls {
-        dropdown {
-          filter_control_id = "users-email-control"
-          title             = "Email"
-          source_filter_id  = "users-email-filter"
-          type              = "MULTI_SELECT"
-        }
-      }
-      filter_controls {
-        dropdown {
-          filter_control_id = "users-country-control"
-          title             = "Country"
-          source_filter_id  = "users-country-filter"
-          type              = "MULTI_SELECT"
-        }
-      }
-      filter_controls {
-        dropdown {
-          filter_control_id = "users-license-control"
-          title             = "License Type"
-          source_filter_id  = "users-license-filter"
-          type              = "MULTI_SELECT"
-        }
-      }
-      filter_controls {
-        dropdown {
-          filter_control_id = "users-userid-control"
-          title             = "User ID"
-          source_filter_id  = "users-userid-filter"
-          type              = "MULTI_SELECT"
-        }
-      }
-      filter_controls {
-        dropdown {
-          filter_control_id = "users-empnum-control"
-          title             = "Employee Number"
-          source_filter_id  = "users-empnum-filter"
-          type              = "MULTI_SELECT"
-        }
-      }
-      filter_controls {
-        slider {
-          filter_control_id = "users-days-chat-control"
-          title             = "Days Since Last Chat (≥)"
-          source_filter_id  = "users-days-chat-filter"
-          type              = "SINGLE_POINT"
-          maximum_value     = 9999
-          minimum_value     = 0
-          step_size         = 1
-        }
-      }
-      filter_controls {
-        slider {
-          filter_control_id = "users-days-agent-control"
-          title             = "Days Since Last Agent Use (≥)"
-          source_filter_id  = "users-days-agent-filter"
-          type              = "SINGLE_POINT"
-          maximum_value     = 9999
-          minimum_value     = 0
-          step_size         = 1
-        }
-      }
-      filter_controls {
-        slider {
-          filter_control_id = "users-days-overall-control"
-          title             = "Days Since Last Use (≥)"
-          source_filter_id  = "users-days-overall-filter"
-          type              = "SINGLE_POINT"
-          maximum_value     = 9999
-          minimum_value     = 0
-          step_size         = 1
-        }
-      }
-
-      layouts {
-        configuration {
-          grid_layout {
-            # Row 0-7: 3 KPIs
-            elements {
-              element_type = "VISUAL"
-              element_id   = "users-total-kpi"
-              column_index = 0
-              row_index    = 0
-              column_span  = 12
-              row_span     = 8
-            }
-            elements {
-              element_type = "VISUAL"
-              element_id   = "users-pro-kpi"
-              column_index = 12
-              row_index    = 0
-              column_span  = 12
-              row_span     = 8
-            }
-            elements {
-              element_type = "VISUAL"
-              element_id   = "users-ent-kpi"
-              column_index = 24
-              row_index    = 0
-              column_span  = 12
-              row_span     = 8
-            }
-            # Row 8-27: User table
-            elements {
-              element_type = "VISUAL"
-              element_id   = "users-table"
-              column_index = 0
-              row_index    = 8
-              column_span  = 36
-              row_span     = 20
-            }
-          }
-        }
-      }
-
-      # KPI 1: Total Users
-      visuals {
-        kpi_visual {
-          visual_id = "users-total-kpi"
-          title {
-            format_text {
-              rich_text = local.users_title.total_users
-            }
-          }
-          subtitle {
-            format_text {
-              rich_text = local.users_subtitle.total_users
-            }
-          }
-          chart_configuration {
-            field_wells {
-              values {
-                categorical_measure_field {
-                  field_id = "users-total-count"
-                  column {
-                    data_set_identifier = "users"
-                    column_name         = "User ID"
-                  }
-                  aggregation_function = "DISTINCT_COUNT"
-                }
-              }
-            }
-          }
-        }
-      }
-
-      # KPI 2: Professional Users
-      visuals {
-        kpi_visual {
-          visual_id = "users-pro-kpi"
-          title {
-            format_text {
-              rich_text = local.users_title.pro_users
-            }
-          }
-          subtitle {
-            format_text {
-              rich_text = local.users_subtitle.pro_users
-            }
-          }
-          chart_configuration {
-            field_wells {
-              values {
-                categorical_measure_field {
-                  field_id = "users-pro-count"
-                  column {
-                    data_set_identifier = "users"
-                    column_name         = "User ID"
-                  }
-                  aggregation_function = "DISTINCT_COUNT"
-                }
-              }
-            }
-          }
-        }
-      }
-
-      # KPI 3: Enterprise Users
-      visuals {
-        kpi_visual {
-          visual_id = "users-ent-kpi"
-          title {
-            format_text {
-              rich_text = local.users_title.ent_users
-            }
-          }
-          subtitle {
-            format_text {
-              rich_text = local.users_subtitle.ent_users
-            }
-          }
-          chart_configuration {
-            field_wells {
-              values {
-                categorical_measure_field {
-                  field_id = "users-ent-count"
-                  column {
-                    data_set_identifier = "users"
-                    column_name         = "User ID"
-                  }
-                  aggregation_function = "DISTINCT_COUNT"
-                }
-              }
-            }
-          }
-        }
-      }
-
-      # User Directory table
-      visuals {
-        table_visual {
-          visual_id = "users-table"
-          title {
-            format_text {
-              rich_text = local.users_title.user_table
-            }
-          }
-          subtitle {
-            format_text {
-              rich_text = local.users_subtitle.user_table
-            }
-          }
-          chart_configuration {
-            field_wells {
-              table_aggregated_field_wells {
-                group_by {
-                  categorical_dimension_field {
-                    field_id = "users-tbl-userid"
-                    column {
-                      data_set_identifier = "users"
-                      column_name         = "User ID"
-                    }
-                  }
-                }
-                group_by {
-                  categorical_dimension_field {
-                    field_id = "users-tbl-empnum"
-                    column {
-                      data_set_identifier = "users"
-                      column_name         = "Employee Number"
-                    }
-                  }
-                }
-                group_by {
-                  categorical_dimension_field {
-                    field_id = "users-tbl-name"
-                    column {
-                      data_set_identifier = "users"
-                      column_name         = "Name"
-                    }
-                  }
-                }
-                group_by {
-                  categorical_dimension_field {
-                    field_id = "users-tbl-email"
-                    column {
-                      data_set_identifier = "users"
-                      column_name         = "Email"
-                    }
-                  }
-                }
-                group_by {
-                  categorical_dimension_field {
-                    field_id = "users-tbl-title"
-                    column {
-                      data_set_identifier = "users"
-                      column_name         = "Job Title"
-                    }
-                  }
-                }
-                group_by {
-                  categorical_dimension_field {
-                    field_id = "users-tbl-dept"
-                    column {
-                      data_set_identifier = "users"
-                      column_name         = "Department"
-                    }
-                  }
-                }
-                group_by {
-                  categorical_dimension_field {
-                    field_id = "users-tbl-country"
-                    column {
-                      data_set_identifier = "users"
-                      column_name         = "Country"
-                    }
-                  }
-                }
-                group_by {
-                  categorical_dimension_field {
-                    field_id = "users-tbl-license"
-                    column {
-                      data_set_identifier = "users"
-                      column_name         = "License Type"
-                    }
-                  }
-                }
-                group_by {
-                  categorical_dimension_field {
-                    field_id = "users-tbl-role"
-                    column {
-                      data_set_identifier = "users"
-                      column_name         = "QuickSight Role"
-                    }
-                  }
-                }
-                group_by {
-                  categorical_dimension_field {
-                    field_id = "users-tbl-tier"
-                    column {
-                      data_set_identifier = "users"
-                      column_name         = "User Tier"
-                    }
-                  }
-                }
-                group_by {
-                  categorical_dimension_field {
-                    field_id = "users-tbl-hours"
-                    column {
-                      data_set_identifier = "users"
-                      column_name         = "Agent Hours Allotment"
-                    }
-                  }
-                }
-                group_by {
-                  numerical_dimension_field {
-                    field_id = "users-tbl-days-chat"
-                    column {
-                      data_set_identifier = "users"
-                      column_name         = "Days Since Last Chat"
-                    }
-                  }
-                }
-                group_by {
-                  numerical_dimension_field {
-                    field_id = "users-tbl-days-agent"
-                    column {
-                      data_set_identifier = "users"
-                      column_name         = "Days Since Last Agent Use"
-                    }
-                  }
-                }
-                group_by {
-                  numerical_dimension_field {
-                    field_id = "users-tbl-days-overall"
-                    column {
-                      data_set_identifier = "users"
-                      column_name         = "Days Since Last Use"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-
-    # ==================== Sheet 5: SPICE & Data Health ====================
+    # ==================== Sheet 6: SPICE & Data Health ====================
 
     dynamic "sheets" {
       for_each = var.spice_enabled ? [1] : []
@@ -7271,7 +7613,7 @@ resource "aws_quicksight_analysis" "quicksuite" {
 resource "aws_quicksight_template" "quicksuite" {
   template_id         = "quicksuite-analytics"
   name                = "Amazon Quick Suite Adoption Template"
-  version_description = "v17"
+  version_description = local.dashboard_version
 
   source_entity {
     source_analysis {
@@ -7330,7 +7672,7 @@ resource "aws_quicksight_template" "quicksuite" {
 resource "aws_quicksight_dashboard" "quicksuite" {
   dashboard_id        = "quicksuite-analytics"
   name                = "Amazon Quick Suite Adoption"
-  version_description = "v17"
+  version_description = local.dashboard_version
 
   source_entity {
     source_template {

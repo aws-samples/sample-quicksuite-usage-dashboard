@@ -317,6 +317,10 @@ resource "aws_glue_catalog_table" "user_attributes" {
       type = "string"
     }
     columns {
+      name = "monthly_research_hours_allotment"
+      type = "double"
+    }
+    columns {
       name = "monthly_agent_hours_allotment"
       type = "double"
     }

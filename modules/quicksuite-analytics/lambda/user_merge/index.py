@@ -151,15 +151,15 @@ GROUP BY 1
     return user_stats
 
 ROLE_TO_LICENSE = {
-    "ADMIN_PRO": ("Enterprise", 4.0),
-    "AUTHOR_PRO": ("Enterprise", 4.0),
-    "READER_PRO": ("Professional", 2.0),
-    "ADMIN": ("Standard", 0.0),
-    "AUTHOR": ("Standard", 0.0),
-    "READER": ("Standard", 0.0),
+    "ADMIN_PRO":  ("Enterprise",   4.0, 4.0),
+    "AUTHOR_PRO": ("Enterprise",   4.0, 4.0),
+    "READER_PRO": ("Professional", 2.0, 2.0),
+    "ADMIN":      ("Standard",     0.0, 0.0),
+    "AUTHOR":     ("Standard",     0.0, 0.0),
+    "READER":     ("Standard",     0.0, 0.0),
 }
 
-DEFAULT_LICENSE = ("Standard", 0.0)
+DEFAULT_LICENSE = ("Standard", 0.0, 0.0)
 
 
 def _list_all_objects(bucket, prefix):
@@ -199,7 +199,7 @@ def handler(event, context):
         qs_data = qs_users.get(username, {})
 
         qs_role = qs_data.get("quicksight_role")
-        license_type, allotment = ROLE_TO_LICENSE.get(qs_role, DEFAULT_LICENSE)
+        license_type, research_allot, agent_allot = ROLE_TO_LICENSE.get(qs_role, DEFAULT_LICENSE)
 
         record = {
             **idc_user,
@@ -207,7 +207,8 @@ def handler(event, context):
             "quicksight_email": qs_data.get("quicksight_email"),
             "quicksight_active": qs_data.get("quicksight_active"),
             "license_type": license_type,
-            "monthly_agent_hours_allotment": allotment,
+            "monthly_research_hours_allotment": research_allot,
+            "monthly_agent_hours_allotment": agent_allot,
             "synced_at": synced_at,
         }
         merged_records.append(record)

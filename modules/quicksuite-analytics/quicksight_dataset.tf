@@ -34,12 +34,15 @@ resource "aws_quicksight_data_set" "messages" {
                u.country,
                u.manager,
                u.license_type,
+               u.monthly_research_hours_allotment,
                u.monthly_agent_hours_allotment,
                m.query_scope,
                m.message_scope,
                m.prompt_category,
                m.action_intent,
                m.contains_customer_info,
+               CAST(NULL AS DOUBLE) AS research_usage_hours,
+               CAST(NULL AS DOUBLE) AS agent_usage_hours,
                NULL AS feedback_type,
                NULL AS feedback_reason,
                NULL AS rating,
@@ -74,12 +77,15 @@ resource "aws_quicksight_data_set" "messages" {
                u.country,
                u.manager,
                u.license_type,
+               u.monthly_research_hours_allotment,
                u.monthly_agent_hours_allotment,
                NULL AS query_scope,
                NULL AS message_scope,
                NULL AS prompt_category,
                NULL AS action_intent,
                NULL AS contains_customer_info,
+               CASE WHEN a.reporting_service = 'RESEARCH' THEN a.usage_hours END AS research_usage_hours,
+               CASE WHEN a.reporting_service IS NULL OR a.reporting_service <> 'RESEARCH' THEN a.usage_hours END AS agent_usage_hours,
                NULL AS feedback_type,
                NULL AS feedback_reason,
                NULL AS rating,
@@ -114,12 +120,15 @@ resource "aws_quicksight_data_set" "messages" {
                u.country,
                u.manager,
                u.license_type,
+               u.monthly_research_hours_allotment,
                u.monthly_agent_hours_allotment,
                NULL AS query_scope,
                NULL AS message_scope,
                c.prompt_category,
                c.action_intent,
                c.contains_customer_info,
+               CAST(NULL AS DOUBLE) AS research_usage_hours,
+               CAST(NULL AS DOUBLE) AS agent_usage_hours,
                f.feedback_type,
                f.feedback_reason,
                f.rating,
@@ -228,7 +237,19 @@ resource "aws_quicksight_data_set" "messages" {
         type = "STRING"
       }
       columns {
+        name = "monthly_research_hours_allotment"
+        type = "DECIMAL"
+      }
+      columns {
         name = "monthly_agent_hours_allotment"
+        type = "DECIMAL"
+      }
+      columns {
+        name = "research_usage_hours"
+        type = "DECIMAL"
+      }
+      columns {
+        name = "agent_usage_hours"
         type = "DECIMAL"
       }
       columns {
@@ -422,8 +443,26 @@ resource "aws_quicksight_data_set" "messages" {
     }
     data_transforms {
       rename_column_operation {
+        column_name     = "monthly_research_hours_allotment"
+        new_column_name = "Monthly Research Allotment"
+      }
+    }
+    data_transforms {
+      rename_column_operation {
         column_name     = "monthly_agent_hours_allotment"
         new_column_name = "Monthly Allotment"
+      }
+    }
+    data_transforms {
+      rename_column_operation {
+        column_name     = "research_usage_hours"
+        new_column_name = "Research Hours Used"
+      }
+    }
+    data_transforms {
+      rename_column_operation {
+        column_name     = "agent_usage_hours"
+        new_column_name = "Agent Hours Used"
       }
     }
     data_transforms {
