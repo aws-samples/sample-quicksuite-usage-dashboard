@@ -21,6 +21,8 @@ resource "aws_quicksight_data_set" "users" {
                u.quicksight_role,
                u.license_type,
                u.user_tier,
+               CAST(from_iso8601_timestamp(u.created_at) AS timestamp) AS account_created_at,
+               from_unixtime(u.first_seen_date / 1000) AS first_active_at,
                CAST(u.monthly_agent_hours_allotment AS VARCHAR) AS monthly_agent_hours_allotment,
                coalesce(
                  date_diff('day', from_unixtime(c.last_chat_ms / 1000), current_timestamp),
@@ -98,6 +100,14 @@ resource "aws_quicksight_data_set" "users" {
       columns {
         name = "user_tier"
         type = "STRING"
+      }
+      columns {
+        name = "account_created_at"
+        type = "DATETIME"
+      }
+      columns {
+        name = "first_active_at"
+        type = "DATETIME"
       }
       columns {
         name = "monthly_agent_hours_allotment"
@@ -186,6 +196,18 @@ resource "aws_quicksight_data_set" "users" {
     }
     data_transforms {
       rename_column_operation {
+        column_name     = "account_created_at"
+        new_column_name = "Account Created"
+      }
+    }
+    data_transforms {
+      rename_column_operation {
+        column_name     = "first_active_at"
+        new_column_name = "First Active"
+      }
+    }
+    data_transforms {
+      rename_column_operation {
         column_name     = "monthly_agent_hours_allotment"
         new_column_name = "Agent Hours Allotment"
       }
@@ -237,6 +259,57 @@ resource "aws_quicksight_data_set" "users" {
         "quicksight:ListIngestions",
       ]
       principal = permissions.value
+    }
+  }
+}
+
+# SPICE Full Refresh Schedules — Users (daily 1am local, one per region where
+# the customer's workforce is concentrated). The custom SQL has no per-row
+# watermark column (it recomputes date_diff(..., current_timestamp) for every
+# user on every run), so incremental refresh would still scan the full
+# message_enriched/agent_hours_enriched tables — full refresh is just as cheap
+# and simpler.
+resource "aws_quicksight_refresh_schedule" "users_full_sgt" {
+  count          = var.spice_enabled ? 1 : 0
+  aws_account_id = data.aws_caller_identity.current.account_id
+  data_set_id    = aws_quicksight_data_set.users.data_set_id
+  schedule_id    = "users-full-refresh-sgt"
+  schedule {
+    refresh_type = "FULL_REFRESH"
+    schedule_frequency {
+      interval        = "DAILY"
+      time_of_the_day = "01:00"
+      timezone        = "Asia/Singapore"
+    }
+  }
+}
+
+resource "aws_quicksight_refresh_schedule" "users_full_uk" {
+  count          = var.spice_enabled ? 1 : 0
+  aws_account_id = data.aws_caller_identity.current.account_id
+  data_set_id    = aws_quicksight_data_set.users.data_set_id
+  schedule_id    = "users-full-refresh-uk"
+  schedule {
+    refresh_type = "FULL_REFRESH"
+    schedule_frequency {
+      interval        = "DAILY"
+      time_of_the_day = "01:00"
+      timezone        = "Europe/London"
+    }
+  }
+}
+
+resource "aws_quicksight_refresh_schedule" "users_full_ny" {
+  count          = var.spice_enabled ? 1 : 0
+  aws_account_id = data.aws_caller_identity.current.account_id
+  data_set_id    = aws_quicksight_data_set.users.data_set_id
+  schedule_id    = "users-full-refresh-ny"
+  schedule {
+    refresh_type = "FULL_REFRESH"
+    schedule_frequency {
+      interval        = "DAILY"
+      time_of_the_day = "01:00"
+      timezone        = "America/New_York"
     }
   }
 }

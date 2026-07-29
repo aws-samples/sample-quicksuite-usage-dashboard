@@ -1,5 +1,6 @@
 import json
 import os
+from datetime import timezone
 
 import boto3
 
@@ -57,6 +58,14 @@ def handler(event, context):
     addresses = user.get("Addresses", [])
     country = addresses[0].get("Country") if addresses else None
 
+    # IDC account creation timestamp (tz-aware datetime from boto3)
+    created_at_dt = user.get("CreatedAt")
+    created_at = (
+        created_at_dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        if created_at_dt
+        else None
+    )
+
     # Enterprise extension fields
     enterprise = _get_extension(user, "aws:identitystore:enterprise")
     department = enterprise.get("Department")
@@ -94,6 +103,7 @@ def handler(event, context):
         "employee_number": employee_number,
         "country": country,
         "manager": manager,
+        "created_at": created_at,
     }
 
     s3_key = f"temp/idc_users/{user_id}.json"

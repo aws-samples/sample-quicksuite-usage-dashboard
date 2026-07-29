@@ -1409,6 +1409,33 @@ resource "aws_quicksight_analysis" "quicksuite" {
       status        = "ENABLED"
     }
 
+    # Account Created date range filter — ALL_VALUES keeps rows whose created_at
+    # is still NULL (records synced before the field existed) visible by default
+    filter_groups {
+      filter_group_id = "users-created-filter-group"
+      filters {
+        time_range_filter {
+          filter_id = "users-created-filter"
+          column {
+            data_set_identifier = "users"
+            column_name         = "Account Created"
+          }
+          null_option      = "ALL_VALUES"
+          time_granularity = "DAY"
+        }
+      }
+      scope_configuration {
+        selected_sheets {
+          sheet_visual_scoping_configurations {
+            scope    = "ALL_VISUALS"
+            sheet_id = "users"
+          }
+        }
+      }
+      cross_dataset = "ALL_DATASETS"
+      status        = "ENABLED"
+    }
+
     # Professional KPI filter
     filter_groups {
       filter_group_id = "users-pro-filter-group"
@@ -4531,6 +4558,12 @@ resource "aws_quicksight_analysis" "quicksuite" {
               column_span  = 4
               row_span     = 1
             }
+            elements {
+              element_type = "FILTER_CONTROL"
+              element_id   = "users-created-control"
+              column_span  = 6
+              row_span     = 1
+            }
           }
         }
       }
@@ -4614,6 +4647,14 @@ resource "aws_quicksight_analysis" "quicksuite" {
           maximum_value     = 9999
           minimum_value     = 0
           step_size         = 1
+        }
+      }
+      filter_controls {
+        date_time_picker {
+          filter_control_id = "users-created-control"
+          title             = "Account Created"
+          source_filter_id  = "users-created-filter"
+          type              = "DATE_RANGE"
         }
       }
 
@@ -4847,6 +4888,26 @@ resource "aws_quicksight_analysis" "quicksuite" {
                       data_set_identifier = "users"
                       column_name         = "QuickSight Role"
                     }
+                  }
+                }
+                group_by {
+                  date_dimension_field {
+                    field_id = "users-tbl-created"
+                    column {
+                      data_set_identifier = "users"
+                      column_name         = "Account Created"
+                    }
+                    date_granularity = "DAY"
+                  }
+                }
+                group_by {
+                  date_dimension_field {
+                    field_id = "users-tbl-first-active"
+                    column {
+                      data_set_identifier = "users"
+                      column_name         = "First Active"
+                    }
+                    date_granularity = "DAY"
                   }
                 }
                 group_by {

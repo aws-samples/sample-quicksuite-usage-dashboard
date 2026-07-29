@@ -336,6 +336,10 @@ resource "aws_glue_catalog_table" "user_attributes" {
       name = "first_seen_date"
       type = "bigint"
     }
+    columns {
+      name = "created_at"
+      type = "string"
+    }
   }
 }
 

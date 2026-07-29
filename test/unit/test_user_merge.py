@@ -37,6 +37,7 @@ _IDC_USER = {
     "employee_number": "EMP-001",
     "country": "US",
     "manager": "Bob Manager <bob.manager>",
+    "created_at": "2025-03-15T09:30:00Z",
 }
 
 _QS_USERS = {
@@ -124,6 +125,7 @@ def test_merge_combines_idc_and_qs(mock_s3_raw, monkeypatch):
     assert record["display_name"] == "Alice Smith"
     assert record["email"] == "alice@example.com"
     assert record["department"] == "Eng"
+    assert record["created_at"] == "2025-03-15T09:30:00Z"
 
     # QS fields
     assert record["quicksight_role"] == "AUTHOR_PRO"

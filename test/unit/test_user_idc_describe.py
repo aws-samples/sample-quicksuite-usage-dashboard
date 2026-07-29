@@ -1,6 +1,7 @@
 import sys
 import os
 import json
+from datetime import datetime, timezone
 from unittest.mock import patch, MagicMock
 
 import pytest
@@ -31,6 +32,7 @@ def _make_describe_response(user_id="user-001", username="alice"):
             "Title": "Software Engineer",
             "Emails": [{"Value": "alice@example.com", "Type": "work", "Primary": True}],
             "Addresses": [{"Country": "US", "Primary": True}],
+            "CreatedAt": datetime(2025, 3, 15, 9, 30, 0, tzinfo=timezone.utc),
             "Extensions": {
                 "aws:identitystore:enterprise": {
                     "Department": "Engineering",
@@ -90,6 +92,7 @@ def test_user_idc_describe_writes_user_data(mock_identitystore, mock_s3, monkeyp
     assert written["employee_number"] == "EMP-001"
     assert written["country"] == "US"
     assert written["manager"] == "Bob Manager <bob.manager>"
+    assert written["created_at"] == "2025-03-15T09:30:00Z"
 
 
 @patch("index.s3")
@@ -122,6 +125,7 @@ def test_user_idc_describe_handles_missing_fields(mock_identitystore, mock_s3, m
     assert written["department"] is None
     assert written["manager"] is None
     assert written["country"] is None
+    assert written["created_at"] is None
 
 
 @patch.dict(os.environ, {"IDENTITY_STORE_ID": "d-test", "BUCKET": "test-bucket", "IDENTITY_STORE_ROLE_ARN": "arn:aws:iam::999999999999:role/test-role"})
