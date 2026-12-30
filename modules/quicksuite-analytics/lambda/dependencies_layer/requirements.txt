@@ -1,2 +1,2 @@
 boto3
-pyarrow==23.0.1
+pyarrow==26.0.1
